@@ -23,7 +23,7 @@ class RegisterAndAuthTest extends TestCase
             'role' => 'musteri',
         ]);
 
-        $response->assertRedirect(route('musteri.dashboard'));
+        $response->assertRedirect(route('verification.notice'));
         $this->assertDatabaseHas('users', [
             'email' => 'ahmet@test.com',
             'name' => 'Ahmet Yılmaz',
@@ -42,7 +42,7 @@ class RegisterAndAuthTest extends TestCase
             'role' => 'musteri',
         ]);
 
-        $response->assertRedirect(route('musteri.dashboard'));
+        $response->assertRedirect(route('verification.notice'));
         $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'name' => 'Test Kullanıcı']);
     }
 

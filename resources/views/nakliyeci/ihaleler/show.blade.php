@@ -5,6 +5,7 @@
 @section('page_subtitle', $ihale->from_location_text . ' → ' . $ihale->to_location_text)
 
 @section('content')
+@php $canSeePrivate = $ihale->canShowPrivateDetailsTo(auth()->user()); @endphp
 <div class="max-w-3xl space-y-6">
     <nav class="text-sm text-slate-500">
         <a href="{{ route('nakliyeci.ihaleler.index') }}" class="text-emerald-600 dark:text-emerald-400 hover:underline">← Açık ihaleler</a>
@@ -29,12 +30,25 @@
         </div>
     </div>
 
+    @if($canSeePrivate)
+        <div class="admin-card p-6">
+            <h2 class="font-semibold text-slate-800 dark:text-slate-200 mb-3">Müşteri iletişim bilgileri</h2>
+            <p class="font-medium text-slate-800 dark:text-slate-200">{{ $ihale->user?->name ?? $ihale->guest_contact_name }}</p>
+            @if($tel = $ihale->user?->phone ?? $ihale->guest_contact_phone)
+                <p class="mt-1"><a class="text-emerald-600 dark:text-emerald-400 hover:underline" href="tel:{{ preg_replace('/[^0-9+]/', '', $tel) }}">{{ \App\Models\Company::formatPhoneForDisplay($tel) }}</a></p>
+            @endif
+            <p class="text-sm text-slate-500 mt-3">Bu bilgiler yalnızca teklifiniz kabul edildiği için görünür. Sadece bu taşıma için kullanın.</p>
+        </div>
+    @else
+        <p class="text-sm text-slate-500">Açık adres ve müşteri iletişim bilgisi, teklifiniz kabul edildiğinde görünür.</p>
+    @endif
+
     {{-- Çıkış / Varış --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div class="admin-card p-6">
             <h2 class="font-semibold text-slate-800 dark:text-slate-200 mb-3">Çıkış yeri</h2>
             <p class="font-medium text-slate-800 dark:text-slate-200">{{ $ihale->from_location_text ?: '-' }}</p>
-            @if($ihale->from_address)
+            @if($ihale->from_address && $canSeePrivate)
                 <p class="text-sm text-slate-500 mt-1">{{ $ihale->from_address }}</p>
             @endif
             @if($ihale->from_floor || $ihale->from_elevator)
@@ -44,7 +58,7 @@
         <div class="admin-card p-6">
             <h2 class="font-semibold text-slate-800 dark:text-slate-200 mb-3">Varış yeri</h2>
             <p class="font-medium text-slate-800 dark:text-slate-200">{{ $ihale->to_location_text ?: '-' }}</p>
-            @if($ihale->to_address)
+            @if($ihale->to_address && $canSeePrivate)
                 <p class="text-sm text-slate-500 mt-1">{{ $ihale->to_address }}</p>
             @endif
             @if($ihale->to_floor || $ihale->to_elevator)
@@ -100,7 +114,7 @@
                         @csrf
                         <div>
                             <label for="teklif-update-amount" class="block text-sm font-medium text-[var(--panel-text)] mb-1.5">Yeni teklif tutarı (₺) *</label>
-                            <input id="teklif-update-amount" type="number" name="amount" value="{{ old('amount', $benimTeklif->pending_amount ?? $benimTeklif->amount) }}" required min="0" step="1" class="input-touch w-full rounded-xl border border-[var(--panel-border)] bg-[var(--panel-bg)] px-4 py-3 text-[var(--panel-text)] focus:ring-2 focus:ring-[var(--panel-primary)]" placeholder="Örn. 15000">
+                            <input id="teklif-update-amount" type="number" name="amount" value="{{ old('amount', $benimTeklif->pending_amount ?? $benimTeklif->amount) }}" required min="1" step="1" class="input-touch w-full rounded-xl border border-[var(--panel-border)] bg-[var(--panel-bg)] px-4 py-3 text-[var(--panel-text)] focus:ring-2 focus:ring-[var(--panel-primary)]" placeholder="Örn. 15000">
                             @error('amount')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
                         </div>
                         <div>
@@ -114,14 +128,14 @@
                     </form>
                 </div>
             @endif
-        @elseif($company->hasPackage())
+        @elseif($company->hasPackage() && $ihale->isPublished())
             <h2 class="font-semibold text-slate-800 dark:text-slate-200 mb-4">Teklif ver</h2>
             <form method="POST" action="{{ route('nakliyeci.ihaleler.teklif.store') }}" class="space-y-4 max-w-md">
                 @csrf
                 <input type="hidden" name="ihale_id" value="{{ $ihale->id }}">
                 <div>
                     <label for="ihale-teklif-amount" class="block text-sm font-medium text-[var(--panel-text)] mb-1.5">Teklif tutarı (₺) *</label>
-                    <input id="ihale-teklif-amount" type="number" name="amount" value="{{ old('amount') }}" required min="0" step="1" class="input-touch w-full rounded-xl border border-[var(--panel-border)] bg-[var(--panel-bg)] px-4 py-3 text-[var(--panel-text)] focus:ring-2 focus:ring-[var(--panel-primary)]" placeholder="Örn. 15000">
+                    <input id="ihale-teklif-amount" type="number" name="amount" value="{{ old('amount') }}" required min="1" step="1" class="input-touch w-full rounded-xl border border-[var(--panel-border)] bg-[var(--panel-bg)] px-4 py-3 text-[var(--panel-text)] focus:ring-2 focus:ring-[var(--panel-primary)]" placeholder="Örn. 15000">
                     @error('amount')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
                 </div>
                 <div>

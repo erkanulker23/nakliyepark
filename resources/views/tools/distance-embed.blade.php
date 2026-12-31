@@ -7,7 +7,7 @@
 #map-container .leaflet-control-zoom { border: none !important; }
 #map-container .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; font-size: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 .distance-marker-start .leaflet-marker-icon { border-radius: 50%; box-shadow: 0 3px 12px rgba(220,38,38,.4); }
-.distance-marker-end .leaflet-marker-icon { border-radius: 50%; box-shadow: 0 3px 12px rgba(5,150,105,.4); }
+.distance-marker-end .leaflet-marker-icon { border-radius: 50%; box-shadow: 0 3px 12px rgba(21, 135, 182,.4); }
 #map-legend { background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-radius: 12px; padding: 10px 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
 .dark #map-legend { background: rgba(24,24,27,.95); }
 </style>
@@ -170,11 +170,11 @@
             if (resultRoute) resultRoute.textContent = from.name + ' → ' + to.name;
             fetchRoadRoute(from, to, function(coords) {
                 if (line) map.removeLayer(line);
-                line = L.polyline(coords, { color: '#059669', weight: 4, opacity: 0.9 }).addTo(map);
+                line = L.polyline(coords, { color: '#0b719e', weight: 4, opacity: 0.9 }).addTo(map);
                 map.fitBounds(L.latLngBounds(coords), { padding: [40, 40], maxZoom: 12 });
             }, function() {
                 if (line) map.removeLayer(line);
-                line = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#059669', weight: 4, opacity: 0.9 }).addTo(map);
+                line = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#0b719e', weight: 4, opacity: 0.9 }).addTo(map);
                 if (resultKm) resultKm.textContent = Math.round(Math.sqrt(Math.pow((to.lat - from.lat) * 111, 2) + Math.pow((to.lng - from.lng) * 85, 2)));
                 map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
             });

@@ -21,7 +21,7 @@
         <img src="{{ asset('storage/'.$logoPath) }}" alt="{{ $alt }}" class="w-full h-full object-contain p-0.5" {{ $attributes->except('class')->merge([]) }}>
     </div>
 @else
-    <div class="{{ $boxClass }} shrink-0 bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-sm {{ $size === 'sm' ? 'text-lg' : ($size === 'xl' ? 'text-3xl sm:text-4xl' : 'text-2xl') }} {{ $attributes->get('class') }}">
+    <div class="{{ $boxClass }} shrink-0 flex items-center justify-center text-white font-bold shadow-sm {{ $size === 'sm' ? 'text-lg' : ($size === 'xl' ? 'text-3xl sm:text-4xl' : 'text-2xl') }} {{ $attributes->get('class') }} bg-emerald-600">
         {{ mb_substr($fallbackLetter ?: 'F', 0, 1) }}
     </div>
 @endif

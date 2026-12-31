@@ -124,13 +124,13 @@ function setBulkIds(hiddenId) {
     document.getElementById(hiddenId).value = ids.join(',');
 }
 (function() {
-    var provincesUrl = {!! json_encode(route('api.turkey.provinces')) !!};
-    var districtsUrl = {!! json_encode(route('api.turkey.districts')) !!};
+    var provincesUrl = {{ \Illuminate\Support\Js::from(route('api.turkey.provinces')) }};
+    var districtsUrl = {{ \Illuminate\Support\Js::from(route('api.turkey.districts')) }};
     var fromCity = document.getElementById('filter-from-city');
     var fromDistrict = document.getElementById('filter-from-district');
     var toCity = document.getElementById('filter-to-city');
     var toDistrict = document.getElementById('filter-to-district');
-    var filters = {!! json_encode($filters ?? []) !!};
+    var filters = {{ \Illuminate\Support\Js::from($filters ?? []) }};
     function selectByValue(sel, val) {
         if (!sel || !val) return;
         for (var i = 0; i < sel.options.length; i++) {

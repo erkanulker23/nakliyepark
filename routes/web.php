@@ -73,13 +73,13 @@ Route::get('/ads.txt', function () {
 })->name('ads.txt');
 
 // Türkiye il, ilçe, mahalle API (api.turkiyeapi.dev proxy)
-Route::get('/api/turkey/provinces', [TurkeyLocationController::class, 'provinces'])->name('api.turkey.provinces');
-Route::get('/api/turkey/districts', [TurkeyLocationController::class, 'districts'])->name('api.turkey.districts');
-Route::get('/api/geocode', GeocodeController::class)->name('api.geocode');
+Route::get('/api/turkey/provinces', [TurkeyLocationController::class, 'provinces'])->middleware('throttle:60,1,w1-')->name('api.turkey.provinces');
+Route::get('/api/turkey/districts', [TurkeyLocationController::class, 'districts'])->middleware('throttle:60,1,w2-')->name('api.turkey.districts');
+Route::get('/api/geocode', GeocodeController::class)->middleware('throttle:30,1,w3-')->name('api.geocode');
 Route::get('/api/tools/distance-history', [ToolController::class, 'distanceHistory'])->name('api.tools.distance-history');
-Route::post('/api/tools/distance-history', [ToolController::class, 'storeDistanceHistory'])->name('api.tools.distance-history.store')->middleware('throttle:30,1');
+Route::post('/api/tools/distance-history', [ToolController::class, 'storeDistanceHistory'])->name('api.tools.distance-history.store')->middleware('throttle:30,1,w4-');
 Route::get('/api/tools/price-history', [ToolController::class, 'priceHistory'])->name('api.tools.price-history');
-Route::post('/api/tools/price-history', [ToolController::class, 'storePriceHistory'])->name('api.tools.price-history.store')->middleware('throttle:30,1');
+Route::post('/api/tools/price-history', [ToolController::class, 'storePriceHistory'])->name('api.tools.price-history.store')->middleware('throttle:30,1,w5-');
 
 Route::get('/ihaleler', [IhaleController::class, 'index'])->name('ihaleler.index');
 Route::get('/ihaleler/{ihale}', [IhaleController::class, 'show'])->name('ihaleler.show');
@@ -92,7 +92,7 @@ Route::get('/pazaryeri', [PazaryeriController::class, 'index'])->name('pazaryeri
 Route::get('/pazaryeri/ilan/{listing}/{slug?}', [PazaryeriController::class, 'show'])->name('pazaryeri.show');
 
 Route::get('/ihale/olustur', [GuestWizardController::class, 'index'])->middleware('not.nakliyeci')->name('ihale.create');
-Route::post('/ihale/olustur', [GuestWizardController::class, 'store'])->middleware(['not.nakliyeci', 'throttle:6,1'])->name('ihale.store');
+Route::post('/ihale/olustur', [GuestWizardController::class, 'store'])->middleware(['not.nakliyeci', 'throttle:6,1,w6-'])->name('ihale.store');
 
 Route::get('/araclar/hacim', [ToolController::class, 'volume'])->name('tools.volume');
 Route::get('/araclar/hacim/embed', [ToolController::class, 'volumeEmbed'])->name('tools.volume.embed');
@@ -104,12 +104,12 @@ Route::get('/araclar/tasinma-kontrol-listesi', [ToolController::class, 'checklis
 Route::get('/araclar/tasinma-takvimi', [ToolController::class, 'movingCalendar'])->name('tools.moving-calendar');
 Route::get('/araclar/tahmini-fiyat', [ToolController::class, 'priceEstimator'])->name('tools.price-estimator');
 Route::get('/araclar/tahmini-fiyat/embed', [ToolController::class, 'priceEstimatorEmbed'])->name('tools.price-estimator.embed');
-Route::get('/firma-sorgula', [ToolController::class, 'companyLookup'])->name('tools.company-lookup');
+Route::get('/firma-sorgula', [ToolController::class, 'companyLookup'])->middleware('throttle:20,1,w7-')->name('tools.company-lookup');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/iletisim', [ContactController::class, 'index'])->name('contact.index');
-Route::post('/iletisim', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:3,1');
-Route::post('/geri-bildirim', [FeedbackController::class, 'store'])->name('feedback.store')->middleware('throttle:5,1');
+Route::post('/iletisim', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:3,1,w8-');
+Route::post('/geri-bildirim', [FeedbackController::class, 'store'])->name('feedback.store')->middleware('throttle:5,1,w9-');
 Route::get('/sss', [FaqController::class, 'index'])->name('faq.index');
 Route::get('/kvkk-aydinlatma', [KvkkController::class, 'aydinlatma'])->name('kvkk.aydinlatma');
 Route::get('/mesafeli-satis-sozlesmesi', [LegalController::class, 'mesafeliSatis'])->name('legal.mesafeli-satis');
@@ -117,17 +117,17 @@ Route::get('/on-bilgilendirme-formu', [LegalController::class, 'onBilgilendirme'
 Route::get('/iade-kosullari', [LegalController::class, 'iadeKosullari'])->name('legal.iade-kosullari');
 
 // Admin girişi: guest zorunlu değil (eski oturum çerezi olsa bile form gösterilir), sadece throttle
-Route::middleware(['throttle:20,1'])->group(function () {
+Route::middleware(['throttle:20,1,w10-'])->group(function () {
     Route::get('/yonetici/admin', [LoginController::class, 'showAdminLoginForm'])->name('admin.login');
     Route::post('/yonetici/admin', [LoginController::class, 'loginAdmin'])->name('admin.login.submit');
 });
 
 // Login, kayıt, şifremi unuttum: kayıt spam için 5/dk, diğer 10/dk
-Route::middleware(['guest', 'throttle:10,1'])->group(function () {
+Route::middleware(['guest', 'throttle:10,1,w11-'])->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1,w12-');
     // Şifremi unuttum (müşteri ve nakliyeci aynı giriş, aynı şifre sıfırlama)
     Route::get('/sifremi-unuttum', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
     Route::post('/sifremi-unuttum', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
@@ -140,7 +140,7 @@ Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'
 
 Route::middleware('auth')->group(function () {
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
-    Route::post('/email/verification-notification', [VerificationController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
+    Route::post('/email/verification-notification', [VerificationController::class, 'resend'])->middleware('throttle:3,1,w13-')->name('verification.send');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
@@ -148,14 +148,14 @@ Route::get('/logout', [LoginController::class, 'logout'])->name('logout.get')->m
 
 Route::middleware(['auth', 'verified.panel'])->group(function () {
     Route::get('/wizard', fn () => redirect()->route('ihale.create'))->middleware('not.nakliyeci');
-    Route::post('/wizard', [GuestWizardController::class, 'store'])->middleware(['not.nakliyeci', 'throttle:6,1'])->name('wizard.store');
+    Route::post('/wizard', [GuestWizardController::class, 'store'])->middleware(['not.nakliyeci', 'throttle:6,1,w14-'])->name('wizard.store');
 });
 
 Route::middleware(['auth', 'verified.panel', 'role:musteri'])->prefix('musteri')->name('musteri.')->group(function () {
     Route::get('/dashboard', [MusteriDashboardController::class, 'index'])->name('dashboard');
     Route::get('/bilgilerim', [MusteriProfileController::class, 'edit'])->name('bilgilerim.edit');
     Route::put('/bilgilerim', [MusteriProfileController::class, 'update'])->name('bilgilerim.update');
-    Route::post('/bilgilerim/sifre-sifirlama-gonder', [MusteriProfileController::class, 'sendPasswordResetLink'])->middleware('throttle:3,10')->name('bilgilerim.send-reset-link');
+    Route::post('/bilgilerim/sifre-sifirlama-gonder', [MusteriProfileController::class, 'sendPasswordResetLink'])->middleware('throttle:3,10,w15-')->name('bilgilerim.send-reset-link');
     Route::get('/teklifler', [MusteriTeklifController::class, 'index'])->name('teklifler.index');
     Route::get('/mesajlar', [MusteriMesajController::class, 'index'])->name('mesajlar.index');
     Route::get('/ihaleler/{ihale}', [MusteriIhaleController::class, 'show'])->name('ihaleler.show');
@@ -165,7 +165,7 @@ Route::middleware(['auth', 'verified.panel', 'role:musteri'])->prefix('musteri')
     Route::post('/ihaleler/{ihale}/teklif/{teklif}/kabul', [MusteriIhaleController::class, 'acceptTeklif'])->name('ihaleler.accept-teklif');
     Route::post('/ihaleler/{ihale}/teklif/{teklif}/reddet', [MusteriIhaleController::class, 'rejectTeklif'])->name('ihaleler.reject-teklif');
     Route::post('/ihaleler/{ihale}/teklif/{teklif}/kabul-geri-al', [MusteriIhaleController::class, 'undoAcceptTeklif'])->name('ihaleler.undo-accept');
-    Route::post('/ihaleler/{ihale}/teklif/{teklif}/mesaj', [MusteriIhaleController::class, 'storeContactMessage'])->name('ihaleler.contact-message');
+    Route::post('/ihaleler/{ihale}/teklif/{teklif}/mesaj', [MusteriIhaleController::class, 'storeContactMessage'])->middleware('throttle:20,1,w16-')->name('ihaleler.contact-message');
     Route::post('/ihaleler/{ihale}/uyusmazlik', [MusteriIhaleController::class, 'storeDispute'])->name('ihaleler.dispute.store');
     Route::get('/bildirimler', [MusteriNotificationController::class, 'index'])->name('notifications.index');
     Route::post('/bildirimler/{id}/okundu', [MusteriNotificationController::class, 'markRead'])->name('notifications.read');
@@ -173,14 +173,21 @@ Route::middleware(['auth', 'verified.panel', 'role:musteri'])->prefix('musteri')
 });
 Route::middleware(['auth', 'verified.panel'])->group(function () {
     Route::get('/ihale/{ihale}/degerlendir', [ReviewController::class, 'create'])->name('review.create');
-    Route::post('/degerlendirme', [ReviewController::class, 'store'])->name('review.store');
+    Route::post('/degerlendirme', [ReviewController::class, 'store'])->middleware('throttle:10,1,w17-')->name('review.store');
 });
+
+// iyzico dönüşü: oturumsuz çalışır (web grubu dışında ki kullanıcının oturum çerezi ezilmesin)
+Route::match(['get', 'post'], '/nakliyeci/odeme/callback', [NakliyeciOdemeController::class, 'callback'])
+    ->withoutMiddleware('web')->middleware('throttle:60,1,w18-')->name('nakliyeci.odeme.callback');
+
+// Firma evrakları: sadece sahibi firma ve admin
+Route::get('/evrak/{document}', [NakliyeciEvraklarController::class, 'download'])->middleware('auth')->name('evrak.show');
 
 Route::middleware(['auth', 'verified.panel', 'role:nakliyeci'])->prefix('nakliyeci')->name('nakliyeci.')->group(function () {
     Route::get('/dashboard', [NakliyeciDashboardController::class, 'index'])->name('dashboard');
     Route::get('/bilgilerim', [NakliyeciProfileController::class, 'edit'])->name('bilgilerim.edit');
     Route::put('/bilgilerim', [NakliyeciProfileController::class, 'update'])->name('bilgilerim.update');
-    Route::post('/bilgilerim/sifre-sifirlama-gonder', [NakliyeciProfileController::class, 'sendPasswordResetLink'])->middleware('throttle:3,10')->name('bilgilerim.send-reset-link');
+    Route::post('/bilgilerim/sifre-sifirlama-gonder', [NakliyeciProfileController::class, 'sendPasswordResetLink'])->middleware('throttle:3,10,w19-')->name('bilgilerim.send-reset-link');
     Route::get('/company/create', [NakliyeciCompanyController::class, 'create'])->name('company.create');
     Route::post('/company', [NakliyeciCompanyController::class, 'store'])->name('company.store');
     Route::get('/company/edit', [NakliyeciCompanyController::class, 'edit'])->name('company.edit');
@@ -189,7 +196,7 @@ Route::middleware(['auth', 'verified.panel', 'role:nakliyeci'])->prefix('nakliye
     Route::get('/ledger', [NakliyeciLedgerController::class, 'index'])->name('ledger');
     Route::get('/ledger/olustur', [NakliyeciLedgerController::class, 'create'])->name('ledger.create');
     Route::post('/ledger', [NakliyeciLedgerController::class, 'store'])->name('ledger.store');
-    Route::post('/ledger/ilan/{yukIlani}/yanit', [NakliyeciLedgerController::class, 'storeReply'])->name('ledger.reply.store')->middleware('throttle:30,1');
+    Route::post('/ledger/ilan/{yukIlani}/yanit', [NakliyeciLedgerController::class, 'storeReply'])->name('ledger.reply.store')->middleware('throttle:30,1,w20-');
     Route::get('/bildirimler', [NakliyeciNotificationController::class, 'index'])->name('notifications.index');
     Route::post('/bildirimler/{id}/okundu', [NakliyeciNotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/bildirimler/okundu-tumu', [NakliyeciNotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
@@ -206,12 +213,12 @@ Route::middleware(['auth', 'verified.panel', 'role:nakliyeci'])->prefix('nakliye
     Route::get('/paketler', [NakliyeciPaketlerController::class, 'index'])->name('paketler.index');
     Route::post('/odeme/borc', [NakliyeciOdemeController::class, 'startBorc'])->name('odeme.start-borc');
     Route::post('/odeme/paket', [NakliyeciOdemeController::class, 'startPackage'])->name('odeme.start-package');
-    Route::match(['get', 'post'], '/odeme/callback', [NakliyeciOdemeController::class, 'callback'])->name('odeme.callback');
+    Route::get('/odeme/sonuc', [NakliyeciOdemeController::class, 'sonuc'])->name('odeme.sonuc');
     Route::get('/ihaleler', [NakliyeciIhaleController::class, 'index'])->name('ihaleler.index');
     Route::get('/ihaleler/{ihale}', [NakliyeciIhaleController::class, 'show'])->name('ihaleler.show');
-    Route::post('/ihaleler/teklif', [NakliyeciIhaleController::class, 'storeTeklif'])->middleware('throttle:20,1')->name('ihaleler.teklif.store');
+    Route::post('/ihaleler/teklif', [NakliyeciIhaleController::class, 'storeTeklif'])->middleware('throttle:20,1,w21-')->name('ihaleler.teklif.store');
     Route::post('/ihaleler/{ihale}/teklif/{teklif}/guncelle', [NakliyeciIhaleController::class, 'requestTeklifUpdate'])->name('ihaleler.teklif.request-update');
-    Route::post('/teklif', [NakliyeciTeklifController::class, 'store'])->middleware('throttle:20,1')->name('teklif.store');
+    Route::post('/teklif', [NakliyeciTeklifController::class, 'store'])->middleware('throttle:20,1,w22-')->name('teklif.store');
     Route::post('/location', [NakliyeciLocationController::class, 'update'])->name('location.update');
     Route::get('/pazaryeri', [NakliyeciPazaryeriController::class, 'index'])->name('pazaryeri.index');
     Route::get('/pazaryeri/olustur', [NakliyeciPazaryeriController::class, 'create'])->name('pazaryeri.create');
@@ -291,16 +298,16 @@ Route::delete('/companies/{company}/galeri/{id}', [AdminCompanyController::class
     Route::get('/disputes', [AdminDisputeController::class, 'index'])->name('disputes.index');
     Route::get('/disputes/{dispute}', [AdminDisputeController::class, 'show'])->name('disputes.show');
     Route::post('/disputes/{dispute}/resolve', [AdminDisputeController::class, 'resolve'])->name('disputes.resolve');
-    Route::post('/blog/generate-ai', [AdminBlogPostController::class, 'generateAi'])->middleware('throttle:10,1')->name('blog.generate-ai');
+    Route::post('/blog/generate-ai', [AdminBlogPostController::class, 'generateAi'])->middleware('throttle:10,1,w23-')->name('blog.generate-ai');
     Route::resource('blog', AdminBlogPostController::class)->except(['show']);
     Route::resource('blog-categories', AdminBlogCategoryController::class)->except(['show']);
-    Route::resource('faq', AdminFaqController::class);
+    Route::resource('faq', AdminFaqController::class)->except(['show']);
     Route::get('/homepage-editor', [AdminHomepageEditorController::class, 'index'])->name('homepage-editor.index');
     Route::post('/homepage-editor', [AdminHomepageEditorController::class, 'update'])->name('homepage-editor.update');
     Route::resource('sponsors', AdminSponsorController::class)->except(['show']);
     Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
-    Route::post('/settings/manual-payment', [AdminSettingController::class, 'manualPayment'])->name('settings.manual-payment');
+    Route::post('/settings/manual-payment', [AdminSettingController::class, 'manualPayment'])->middleware('throttle:10,1,w24-')->name('settings.manual-payment');
     Route::post('/settings/mail-templates', [AdminSettingController::class, 'updateMailTemplates'])->name('settings.update-mail-templates');
     Route::post('/settings/packages', [AdminSettingController::class, 'updatePackages'])->name('settings.update-packages');
     Route::post('/settings/tool-pages', [AdminSettingController::class, 'updateToolPages'])->name('settings.tool-pages');

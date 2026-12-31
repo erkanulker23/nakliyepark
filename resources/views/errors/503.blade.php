@@ -33,7 +33,7 @@
     </div>
 
     <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-        <button type="button" onclick="window.location.reload()" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 shadow-lg shadow-amber-500/25 transition-all duration-200 hover:scale-[1.02] w-full sm:w-auto">
+        <button type="button" onclick="window.location.reload()" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3 rounded-xl font-semibold text-white shadow-lg shadow-amber-500/25 transition-all duration-200 hover:scale-[1.02] w-full sm:w-auto bg-emerald-600">
             Tekrar dene
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         </button>

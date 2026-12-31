@@ -40,6 +40,10 @@ class ReviewController extends Controller
             abort(403, 'Bu ihale için seçilen firma geçersiz.');
         }
 
+        if (Review::where('user_id', $request->user()->id)->where('ihale_id', $ihale->id)->exists()) {
+            return redirect()->route('musteri.dashboard')->with('info', 'Bu taşıma için zaten değerlendirme yaptınız.');
+        }
+
         $videoPath = null;
         if ($request->hasFile('video')) {
             $videoPath = $request->file('video')->store('reviews/videos', 'public');

@@ -1,8 +1,8 @@
 {
-    "Showing": "",
-    "to": " - ",
-    "of": " / ",
-    "results": " sonuç gösteriliyor",
+    "Showing": "Gösterilen",
+    "to": "-",
+    "of": "/",
+    "results": "sonuç",
     "Pagination Navigation": "Sayfalama",
     "Go to page :page": ":page. sayfaya git"
 }

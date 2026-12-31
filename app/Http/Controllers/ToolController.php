@@ -259,7 +259,7 @@ class ToolController extends Controller
             'km' => $r->km,
             'price' => (float) $r->price,
             'room' => $r->room_label,
-            'service_type' => $r->service_type,
+            'service_type' => \App\Models\Ihale::serviceTypeLabels()[$r->service_type] ?? null,
             'route' => $r->route_label ?: ($r->from_label && $r->to_label ? $r->from_label . ' → ' . $r->to_label : ''),
             'created_at' => $r->created_at?->format('Y-m-d\TH:i:s'),
         ]);
@@ -275,8 +275,8 @@ class ToolController extends Controller
             'to' => 'nullable|string|max:255',
             'km' => 'required|integer|min:0|max:10000',
             'price' => 'required|numeric|min:0',
-            'room' => 'nullable|string|max:255',
-            'service_type' => 'nullable|string|max:64',
+            'room' => ['nullable', 'string', 'max:60', 'not_regex:/[<>]/'],
+            'service_type' => 'nullable|string|in:'.implode(',', array_keys(\App\Models\Ihale::serviceTypeLabels())),
             'route' => 'nullable|string|max:512',
         ]);
         PriceEstimatorCalculation::create([

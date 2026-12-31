@@ -101,6 +101,9 @@
                 <div class="admin-form-group">
                     <label class="admin-label">Yayın tarihi</label>
                     <input type="datetime-local" name="published_at" value="{{ old('published_at') }}" class="admin-input">
+                    <p class="mt-1 text-sm text-slate-500">İleri bir tarih seçerseniz yazı o saatte kendiliğinden yayınlanır. Boş bırakırsanız taslak kalır.</p>
+                    @php $sonrakiHafta = \App\Models\BlogPost::max('published_at'); $oneri = ($sonrakiHafta && \Illuminate\Support\Carbon::parse($sonrakiHafta)->isFuture() ? \Illuminate\Support\Carbon::parse($sonrakiHafta)->addWeek() : now()->next('Tuesday')->setTime(9, 0)); @endphp
+                    <button type="button" class="mt-1 text-sm font-medium text-emerald-700 hover:underline cursor-pointer" onclick="document.querySelector('[name=published_at]').value='{{ $oneri->format('Y-m-d\TH:i') }}'">Sıradaki haftalık yer: {{ $oneri->locale('tr')->translatedFormat('j F Y l, H:i') }}</button>
                     @error('published_at')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
                     <p class="mt-1 text-xs text-slate-500">Boş bırakırsanız yayınlanmaz (taslak).</p>
                 </div>

@@ -34,7 +34,7 @@
     </div>
 
     <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-        <a href="{{ route('ihale.create') }}" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 shadow-lg shadow-amber-500/25 transition-all duration-200 hover:scale-[1.02] w-full sm:w-auto">
+        <a href="{{ route('ihale.create') }}" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3 rounded-xl font-semibold text-white shadow-lg shadow-amber-500/25 transition-all duration-200 hover:scale-[1.02] w-full sm:w-auto bg-emerald-600">
             İhale oluştur sayfasına git
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </a>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Nakliyeci;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompanyDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -49,7 +50,7 @@ class EvraklarController extends Controller
             'file' => 'required|file|mimes:pdf,jpeg,png,jpg|max:10240',
             'expires_at' => 'nullable|date',
         ]);
-        $path = $request->file('file')->store('company-documents/' . $company->id, 'public');
+        $path = $request->file('file')->store('company-documents/' . $company->id, CompanyDocument::DISK);
         $maxOrder = $company->documents()->max('sort_order') ?? 0;
         $company->documents()->create([
             'type' => $request->type,
@@ -61,6 +62,20 @@ class EvraklarController extends Controller
         return redirect()->route('nakliyeci.evraklar.index')->with('success', 'Evrak yüklendi.');
     }
 
+    /** Evrakı yalnızca sahibi olan firma ve admin açabilir. */
+    public function download(CompanyDocument $document)
+    {
+        abort_unless($document->company, 404);
+        $this->authorize('view', $document->company);
+        $disk = $document->currentDisk();
+        abort_unless($disk, 404);
+
+        return Storage::disk($disk)->response($document->file_path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     public function destroy(Request $request, $id)
     {
         $company = $request->user()->company;
@@ -68,7 +83,7 @@ class EvraklarController extends Controller
             abort(403);
         }
         $document = $company->documents()->findOrFail($id);
-        Storage::disk('public')->delete($document->file_path);
+        $document->deleteFile();
         $document->delete();
         return redirect()->route('nakliyeci.evraklar.index')->with('success', 'Evrak silindi.');
     }

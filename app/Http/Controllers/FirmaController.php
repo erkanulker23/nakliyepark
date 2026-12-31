@@ -12,7 +12,7 @@ class FirmaController extends Controller
         // Onaylı ve engelli olmayan tüm firmalar; paketli olanlar önce sıralanır
         $baseQuery = Company::whereNotNull('approved_at')->whereNull('blocked_at');
 
-        $query = (clone $baseQuery)->with('user')->withCount('reviews');
+        $query = (clone $baseQuery)->with('user')->withCount('reviews')->withAvg('reviews', 'rating');
 
         if ($q = request('q')) {
             $q = trim($q);
@@ -33,12 +33,13 @@ class FirmaController extends Controller
             $query->whereJsonContains('services', $service);
         }
 
-        // Paket almış firmalar hep üstte; her ziyarette liste rastgele (paketliler ve paketsizler kendi içinde rastgele)
-        $driver = $query->getConnection()->getDriverName();
-        $randFn = $driver === 'mysql' ? 'RAND()' : 'RANDOM()';
+        // Paketli firmalar hep üstte. Kendi içlerindeki sıra her gün değişir ama gün içinde sabittir;
+        // böylece sayfalar arasında aynı firma iki kez çıkmaz, hiçbiri de atlanmaz.
+        $gun = now()->dayOfYear * 37 + 11;
         $firmalar = $query
             ->orderByRaw("CASE WHEN package IS NOT NULL AND package != '' THEN 0 ELSE 1 END")
-            ->orderByRaw($randFn)
+            ->orderByRaw('(companies.id * ?) % 997', [$gun])
+            ->orderBy('companies.id')
             ->paginate(12)
             ->withQueryString();
 

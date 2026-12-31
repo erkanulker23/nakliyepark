@@ -25,7 +25,7 @@ class ProductionReadyTest extends TestCase
             ->assertRedirect(route('verification.notice'));
     }
 
-    /** Doğrulanmamış nakliyeci nakliyeci paneline erişemez. */
+    /** Doğrulanmamış ve firması henüz onaylanmamış nakliyeci panele erişemez. */
     public function test_unverified_nakliyeci_redirected_to_verification_notice(): void
     {
         $user = User::factory()->create([
@@ -35,7 +35,6 @@ class ProductionReadyTest extends TestCase
         Company::create([
             'user_id' => $user->id,
             'name' => 'Test Firma',
-            'approved_at' => now(),
         ]);
         $this->actingAs($user)
             ->get(route('nakliyeci.dashboard'))

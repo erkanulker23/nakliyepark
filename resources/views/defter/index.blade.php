@@ -4,276 +4,86 @@
 @section('meta_description', 'Nakliyat defteri: Yük ilanları ve boş dönüş ilanları. Nakliye firmaları yük ve dönüş ilanlarını burada paylaşır. Ücretsiz ilan verin.')
 
 @section('content')
-<div class="min-h-screen bg-zinc-50 dark:bg-zinc-900/50">
-    {{-- Hero --}}
-    <section class="relative py-8 sm:py-12 overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-b from-amber-500/5 to-transparent dark:from-amber-500/5"></div>
-        <div class="page-container relative">
-            {{-- Başlık + Deftere yaz --}}
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Nakliyat defteri</h1>
-                @auth
-                    @if(auth()->user()->isNakliyeci())
-                        @if(auth()->user()->company?->isApproved())
-                            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                @include('partials.defter-share-buttons', ['url' => route('defter.index'), 'title' => 'Nakliyat Defteri — Yük ve boş dönüş ilanları. Nakliyeciler burada ilan paylaşır.', 'label' => 'Defteri paylaş', 'wrapperClass' => 'shrink-0'])
-                                <button type="button" id="defter-yaz-open" class="btn-primary shrink-0 inline-flex gap-2" aria-haspopup="dialog" aria-expanded="false">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                    Deftere yaz
-                                </button>
-                            </div>
-                        @else
-                            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                @include('partials.defter-share-buttons', ['url' => route('defter.index'), 'title' => 'Nakliyat Defteri — Yük ve boş dönüş ilanları. Nakliyeciler burada ilan paylaşır.', 'label' => 'Defteri paylaş', 'wrapperClass' => 'shrink-0'])
-                                <span class="btn-secondary shrink-0 opacity-75 cursor-not-allowed inline-flex gap-2" title="Firmanız onaylandıktan sonra deftere yazabilirsiniz.">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                    Deftere yaz
-                                </span>
-                            </div>
-                        @endif
-                    @else
-                        <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            @include('partials.defter-share-buttons', ['url' => route('defter.index'), 'title' => 'Nakliyat Defteri — Yük ve boş dönüş ilanları. Nakliyeciler burada ilan paylaşır.', 'label' => 'Defteri paylaş', 'wrapperClass' => 'shrink-0'])
-                            <span class="btn-secondary shrink-0 opacity-75 cursor-not-allowed inline-flex gap-2" title="Deftere yazabilmeniz için nakliyeci girişi yapmanız gerekmektedir.">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                Deftere yaz
-                            </span>
-                        </div>
-                    @endif
-                @else
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        @include('partials.defter-share-buttons', ['url' => route('defter.index'), 'title' => 'Nakliyat Defteri — Yük ve boş dönüş ilanları. Nakliyeciler burada ilan paylaşır.', 'label' => 'Defteri paylaş', 'wrapperClass' => 'shrink-0'])
-                        <span class="btn-secondary shrink-0 opacity-75 cursor-not-allowed inline-flex gap-2 pointer-events-none" title="Deftere yazabilmeniz için nakliyeci girişi yapmanız gerekmektedir.">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                            Deftere yaz
-                        </span>
-                    </div>
-                @endauth
+@php
+    $kullanici = auth()->user();
+    $yazabilir = $kullanici?->isNakliyeci() && $kullanici->company?->isApproved();
+    $filtreli = request()->hasAny(['nereden', 'nereye', 'tarih', 'ara']);
+    $reklamlar = \App\Models\AdZone::getForPagePosition('defter', 'sidebar', 5);
+@endphp
+<section class="bg-emerald-950 text-white overflow-hidden">
+    <div class="np-wide pt-12 sm:pt-16 pb-24 flex flex-wrap items-end justify-between gap-8">
+        <div class="max-w-2xl">
+            <h1 class="np-display np-rise">Nakliyat defteri</h1>
+            <p class="mt-4 text-lg text-emerald-100 np-rise" style="--n:1">Yükü olan da boş dönen de buraya yazar. İlanı görün, firmaya hemen yanıt verin.</p>
+            <div class="mt-7 np-rise" style="--n:2">
+                @if($yazabilir)
+                    <button type="button" id="defter-yaz-open" class="btn-touch bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] px-8 text-lg" aria-haspopup="dialog" aria-expanded="false">Deftere yaz</button>
+                @elseif($kullanici?->isNakliyeci())
+                    <a href="{{ route('nakliyeci.company.edit') }}" class="btn-touch bg-white text-zinc-900 min-h-[56px] px-8 text-lg">Firma bilgilerimi tamamla</a>
+                    <p class="mt-3 text-emerald-200">Firmanız onaylanınca deftere yazabilirsiniz.</p>
+                @elseif(! $kullanici)
+                    <a href="{{ route('login') }}" class="btn-touch bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] px-8 text-lg">Giriş yap, deftere yaz</a>
+                    <a href="{{ route('register', ['role' => 'nakliyeci']) }}" class="btn-touch bg-white/10 text-white hover:bg-white/20 min-h-[56px] px-8 text-lg sm:ml-2 mt-3 sm:mt-0">Firma kaydı aç</a>
+                @endif
             </div>
-
-            {{-- İstatistikler --}}
-            <div class="flex flex-wrap gap-3 sm:gap-4 mb-4">
-                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/50">
-                    <span class="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">{{ number_format($todayCount) }}</span>
-                    <span class="text-sm text-zinc-600 dark:text-zinc-400">bugün</span>
-                </div>
-                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
-                    <span class="text-2xl font-bold text-zinc-800 dark:text-zinc-200 tabular-nums">{{ number_format($weekCount) }}</span>
-                    <span class="text-sm text-zinc-600 dark:text-zinc-400">bu hafta</span>
-                </div>
-                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
-                    <span class="text-2xl font-bold text-zinc-800 dark:text-zinc-200 tabular-nums">{{ number_format($totalCount) }}</span>
-                    <span class="text-sm text-zinc-600 dark:text-zinc-400">toplam</span>
-                </div>
-            </div>
-
-            {{-- Bilgi metni --}}
-            <p class="text-zinc-600 dark:text-zinc-400 text-sm">
-                Firmaların paylaştığı yük ilanları.
-                @guest
-                    <a href="{{ route('login') }}" class="text-amber-600 dark:text-amber-400 hover:underline">Giriş yap</a>
-                    <span class="text-zinc-400 mx-1">/</span>
-                    <a href="{{ route('register') }}" class="text-amber-600 dark:text-amber-400 hover:underline">Kayıt ol</a>
-                    ile deftere yazabilirsiniz.
-                @else
-                    @if(auth()->user()->isNakliyeci())
-                        @if(!auth()->user()->company?->isApproved())
-                            <span class="text-amber-600 dark:text-amber-400">Firmanız onaylı değilse deftere yazamazsınız. <a href="{{ route('nakliyeci.company.edit') }}" class="font-medium underline">Firma bilgilerinizi tamamlayın</a>.</span>
-                        @else
-                            Yukarıdaki buton ile hemen ilan ekleyebilirsiniz.
-                        @endif
-                    @else
-                        Deftere yazabilmeniz için nakliyeci girişi yapmanız gerekmektedir.
-                    @endif
-                @endguest
-            </p>
         </div>
-    </section>
-
-    <div class="page-container pb-16 sm:pb-24">
-        {{-- Üst reklam alanı --}}
-        @php $reklamUst = \App\Models\AdZone::getForPagePosition('defter', 'ust', 2); @endphp
-        @if($reklamUst->isNotEmpty())
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                @foreach($reklamUst as $reklam)
-                    <div class="defter-reklam rounded-2xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-white dark:bg-zinc-800 p-4">
-                        @if($reklam->isCode())
-                            {!! $reklam->kod !!}
-                        @else
-                            @if($reklam->link)<a href="{{ $reklam->link }}" target="_blank" rel="noopener noreferrer nofollow" class="block">@endif
-                            @if($reklam->resim)<img src="{{ $reklam->resim }}" alt="{{ $reklam->baslik ?? 'Reklam' }}" class="w-full h-24 object-cover rounded-lg mb-2" loading="lazy">@endif
-                            @if($reklam->baslik)<p class="font-medium text-zinc-900 dark:text-white">{{ $reklam->baslik }}</p>@endif
-                            @if($reklam->link)</a>@endif
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        @endif
-
-        {{-- Şehir filtreleri (chip'ler) --}}
-        <div class="flex flex-wrap gap-2 mb-6">
-            @foreach($popularCities as $city)
-                @php
-                    $activeNereden = request('nereden') === $city;
-                @endphp
-                <a href="{{ route('defter.index', array_merge(request()->only(['nereye', 'tarih', 'ara']), $activeNereden ? [] : ['nereden' => $city])) }}"
-                   class="px-4 py-2 rounded-full text-sm font-medium transition-colors {{ $activeNereden ? 'bg-amber-500 text-white' : 'bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-400 dark:hover:border-amber-500' }}">
-                    {{ $city }}
-                </a>
+        <dl class="flex gap-8 sm:gap-12 np-rise" style="--n:2">
+            @foreach(['Bugün' => $todayCount, 'Bu hafta' => $weekCount, 'Toplam ilan' => $totalCount] as $ad => $sayi)
+                <div class="flex flex-col-reverse"><dt class="text-emerald-200">{{ $ad }}</dt><dd class="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] tabular-nums" data-count="{{ $sayi }}">{{ number_format($sayi, 0, ',', '.') }}</dd></div>
             @endforeach
+        </dl>
+    </div>
+</section>
+<div class="np-wide -mt-12 relative pb-20">
+    <form method="GET" action="{{ route('defter.index') }}" class="np-filter p-3 sm:p-4" role="search">
+        <div class="flex gap-2">
+            <label for="defter-ara" class="sr-only">Defterde ara</label>
+            <input id="defter-ara" type="search" name="ara" value="{{ request('ara') }}" class="input-touch min-h-[56px] text-lg !border-transparent" placeholder="Şehir ya da yük arayın">
+            @foreach(['nereden', 'nereye', 'tarih'] as $k)@if(request($k))<input type="hidden" name="{{ $k }}" value="{{ request($k) }}">@endif @endforeach
+            <button type="submit" class="btn-primary min-h-[56px] px-8 text-base">Ara</button>
         </div>
+        <div class="flex gap-2 overflow-x-auto scrollbar-hide pt-3">
+            @foreach($popularCities as $city)
+                @php $aktif = request('nereden') === $city; @endphp
+                <a href="{{ route('defter.index', array_merge(request()->only(['nereye', 'tarih', 'ara']), $aktif ? [] : ['nereden' => $city])) }}" @if($aktif) aria-current="true" @endif class="np-pick"><span class="{{ $aktif ? 'is-on' : '' }}">{{ $city }}</span></a>
+            @endforeach
+            @if($filtreli)<a href="{{ route('defter.index') }}" class="np-link px-3 whitespace-nowrap">Temizle</a>@endif
+        </div>
+    </form>
+    <div class="mt-6">@include('partials.ad-zone', ['sayfa' => 'defter', 'konum' => 'ust', 'limit' => 2])</div>
 
-        {{-- Yeni müşteri talepleri --}}
-        @if($sonIhaleler->isNotEmpty())
-            <div class="card-premium-flat p-5 sm:p-6 mb-6 border-l-4 border-amber-500 bg-amber-50/50 dark:bg-amber-900/10 dark:border-amber-500">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div class="flex items-start gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        </span>
-                        <div>
-                            <h2 class="font-semibold text-zinc-900 dark:text-white">Yeni müşteri talepleri var!</h2>
-                            <ul class="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
-                                @foreach($sonIhaleler as $ihale)
-                                    <li>
-                                        <a href="{{ route('ihaleler.show', $ihale) }}" class="hover:text-amber-600 dark:hover:text-amber-400">
-                                            {{ $ihale->from_location_text }} → {{ $ihale->to_location_text }} arası evden eve nakliyat →
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
+    <div class="mt-8 grid lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem] gap-8 xl:gap-12 items-start">
+        <div class="min-w-0 space-y-4">
+            @forelse($ilanlar as $ilan)
+                @php $gold = $ilan->company->hasPackage(); @endphp
+                <article class="np-ledger {{ $gold ? 'is-gold' : '' }}">
+                    <div class="flex items-center gap-3">
+                        @include('firmalar.partials.logo', ['firma' => $ilan->company, 'boy' => 'w-12 h-12 text-lg', 'renk' => $gold ? 'np-goldfill' : 'bg-emerald-600 text-white'])
+                        <div class="min-w-0 flex-1">
+                            @if($show_firmalar_page ?? true)<a href="{{ route('firmalar.show', $ilan->company) }}" class="font-semibold hover:underline underline-offset-4">{{ $ilan->company->name }}</a>@else<span class="font-semibold">{{ $ilan->company->name }}</span>@endif
+                            <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $ilan->created_at->locale('tr')->diffForHumans() }}</p>
                         </div>
+                        @if($gold)@include('firmalar.partials.gold-seal')@endif
                     </div>
-                    <a href="{{ route('ihaleler.index') }}" class="btn-primary shrink-0 inline-flex gap-2">
-                        Hemen Teklif Ver →
-                    </a>
-                </div>
-            </div>
-        @endif
-
-        {{-- Defterde ara --}}
-        <div class="card-premium-flat p-4 sm:p-5 mb-6">
-            <form method="GET" action="{{ route('defter.index') }}" class="flex flex-col sm:flex-row gap-3">
-                <input type="hidden" name="nereden" value="{{ request('nereden') }}">
-                <input type="hidden" name="nereye" value="{{ request('nereye') }}">
-                <input type="hidden" name="tarih" value="{{ request('tarih') }}">
-                <div class="flex-1 flex flex-col sm:flex-row gap-3">
-                    <label class="sr-only" for="defter-ara">Defterde ara</label>
-                    <input id="defter-ara" type="text" name="ara" value="{{ request('ara') }}" class="input-touch py-2.5 text-sm flex-1" placeholder="Defterde ara! Şehir, güzergah veya açıklama...">
-                    <div class="flex gap-2">
-                        <button type="submit" class="btn-primary py-2.5 text-sm">Ara</button>
-                        @if(request()->hasAny(['nereden','nereye','tarih','ara']))
-                            <a href="{{ route('defter.index') }}" class="btn-secondary py-2.5 text-sm">Temizle</a>
-                        @endif
-                    </div>
-                </div>
-            </form>
-            <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Deftere yazmak veya ilanlara yanıt vermek için nakliyeci girişi yapıp yukarıdaki <strong>Deftere yaz</strong> butonunu kullanın. Mevcut ilanların altından yanıt yazabilirsiniz.</p>
-        </div>
-
-        {{-- Promosyon bantları --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-            <a href="{{ route('register') }}" class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-200 dark:bg-sky-800 text-sky-600 dark:text-sky-400">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </span>
-                    <span class="font-medium text-zinc-900 dark:text-white">Güvenli Komisyon Sistemi</span>
-                </div>
-                <span class="text-sm font-medium text-sky-600 dark:text-sky-400 shrink-0">Hemen Başlat →</span>
-            </a>
-            @if($show_pazaryeri_page ?? true)
-            <a href="{{ route('pazaryeri.index') }}" class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-colors">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-200 dark:bg-violet-800 text-violet-600 dark:text-violet-400">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </span>
-                    <span class="font-medium text-zinc-900 dark:text-white">Paylaşımlarını öne çıkar.</span>
-                </div>
-                <span class="text-sm font-medium text-violet-600 dark:text-violet-400 shrink-0">Hemen Öne Çık →</span>
-            </a>
-            @endif
-        </div>
-
-        <div class="lg:flex lg:gap-8">
-            {{-- Ana içerik --}}
-            <div class="flex-1 min-w-0">
-                {{-- Defter listesi (kartlar) --}}
-                <div class="space-y-4">
-                    @forelse($ilanlar as $ilan)
-                        <article class="card-premium-flat p-5 sm:p-6 hover:border-amber-200 dark:hover:border-amber-800/50 transition-colors">
-                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                                        @if($show_firmalar_page ?? true)
-                                        <a href="{{ route('firmalar.show', $ilan->company) }}" class="font-semibold text-zinc-900 dark:text-white hover:text-amber-600 dark:hover:text-amber-400 uppercase tracking-wide">
-                                            {{ $ilan->company->name }}
-                                        </a>
-                                        @else
-                                        <span class="font-semibold text-zinc-900 dark:text-white uppercase tracking-wide">{{ $ilan->company->name }}</span>
-                                        @endif
-                                        <span class="text-xs text-zinc-400 dark:text-zinc-500">#{{ 98000000 + $ilan->id }}</span>
-                                        <span class="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                            @php
-                                                $tarih = $ilan->created_at->locale('tr');
-                                                $dakika = $ilan->created_at->diffInMinutes(now());
-                                            @endphp
-                                            @if($dakika < 2)
-                                                Şimdi
-                                            @elseif($dakika < 60)
-                                                {{ $tarih->diffForHumans(now(), null, true) }}
-                                            @else
-                                                {{ $tarih->diffForHumans(now()) }}
-                                            @endif
-                                        </span>
-                                    </div>
-                                    <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mt-1">{{ $ilan->from_city }} → {{ $ilan->to_city }}</p>
-                                    @if($ilan->description)
-                                        <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">{{ nl2br(e($ilan->description)) }}</p>
-                                    @endif
-                                    @php
-                                        $ilanShareTitle = 'Nakliyat Defteri - Yük İlanı: ' . $ilan->company->name . ' — ' . $ilan->from_city . ' → ' . $ilan->to_city;
-                                    @endphp
-                                    <span class="inline-block mt-3">
-                                        @include('partials.defter-share-buttons', ['url' => route('defter.show', $ilan), 'title' => $ilanShareTitle, 'label' => 'Paylaş'])
-                                    </span>
+                    <p class="np-ledger__route"><a href="{{ route('defter.show', $ilan) }}">{{ $ilan->from_city }}</a><span class="np-ledger__line" aria-hidden="true"></span><span class="sr-only">varış</span><a href="{{ route('defter.show', $ilan) }}">{{ $ilan->to_city }}</a></p>
+                    @if($ilan->description)<p class="leading-relaxed whitespace-pre-line text-zinc-700 dark:text-zinc-300">{{ $ilan->description }}</p>@endif
+                    <div class="mt-3">@include('partials.defter-share-buttons', ['url' => route('defter.show', $ilan), 'title' => 'Nakliyat Defteri - Yük İlanı: '.$ilan->company->name.' - '.$ilan->from_city.' → '.$ilan->to_city, 'label' => 'Paylaş', 'buttonClass' => 'inline-flex items-center justify-center w-11 h-11 rounded-lg text-zinc-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-zinc-800 transition-colors'])</div>
+                    @if($ilan->yanitlar->isNotEmpty())
+                        <div class="mt-4 space-y-2">
+                            @foreach($ilan->yanitlar as $yanit)
+                                <div class="rounded-2xl rounded-tl-md bg-zinc-100 dark:bg-zinc-800 px-4 py-3">
+                                    <p class="text-sm"><b>{{ $yanit->company->name }}</b> <span class="text-zinc-500 dark:text-zinc-400">{{ $yanit->created_at->locale('tr')->diffForHumans() }}</span></p>
+                                    <p class="mt-0.5 whitespace-pre-line">{{ $yanit->body }}</p>
                                 </div>
-                                <div class="shrink-0 text-right text-xs text-zinc-500 dark:text-zinc-400">
-                                    @if($ilan->company->created_at)
-                                        {{ $ilan->company->created_at->locale('tr')->translatedFormat('F Y') }} katıldı
-                                    @endif
-                                </div>
-                            </div>
-
-                            {{-- Yanıtlar --}}
-                            @if($ilan->yanitlar->isNotEmpty())
-                                <div class="mt-5 pt-5 border-t border-zinc-200 dark:border-zinc-700">
-                                    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-4">Yanıtlar ({{ $ilan->yanitlar->count() }})</p>
-                                    <div class="space-y-4">
-                                        @foreach($ilan->yanitlar as $yanit)
-                                            <div class="pl-4 py-3 pr-3 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/50 border-l-4 border-amber-400/70 dark:border-amber-500/50">
-                                                <div class="flex flex-wrap items-baseline gap-2 mb-1.5">
-                                                    @if($show_firmalar_page ?? true)
-                                                        <a href="{{ route('firmalar.show', $yanit->company) }}" class="font-semibold text-zinc-900 dark:text-white hover:text-amber-600 dark:hover:text-amber-400">{{ $yanit->company->name }}</a>
-                                                    @else
-                                                        <span class="font-semibold text-zinc-900 dark:text-white">{{ $yanit->company->name }}</span>
-                                                    @endif
-                                                    <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $yanit->created_at->locale('tr')->diffForHumans() }}</span>
-                                                </div>
-                                                <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{{ nl2br(e($yanit->body)) }}</p>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
-
+                            @endforeach
+                        </div>
+                    @endif
                             {{-- Yanıtla (sadece nakliyeci, kendi ilanı değilse) — tıklanınca açılır --}}
                             @auth
                                 @if(auth()->user()->isNakliyeci() && auth()->user()->company?->isApproved() && $ilan->company_id !== auth()->user()->company?->id)
                                     <div class="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
                                         <details class="yanit-details group">
-                                            <summary class="inline-flex items-center gap-2 cursor-pointer list-none py-2 px-4 rounded-lg border border-amber-400 dark:border-amber-500 bg-amber-50 dark:bg-amber-900/20 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors w-fit">
+                                            <summary class="inline-flex items-center gap-2 cursor-pointer list-none py-2 px-4 rounded-lg border border-emerald-400 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-sm font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors w-fit">
                                                 <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">▶</span>
                                                 Yanıt yaz
                                             </summary>
@@ -290,62 +100,67 @@
                                 @endif
                             @else
                                 <p class="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700 text-xs text-zinc-500 dark:text-zinc-400">
-                                    Bu ilana yanıt yazmak için <a href="{{ route('login') }}" class="text-amber-600 dark:text-amber-400 hover:underline">nakliyeci girişi</a> yapın.
+                                    Bu ilana yanıt yazmak için <a href="{{ route('login') }}" class="text-emerald-600 dark:text-emerald-400 hover:underline">nakliyeci girişi</a> yapın.
                                 </p>
                             @endauth
-                        </article>
-                    @empty
-                        <div class="card-premium-flat p-12 text-center">
-                            <p class="text-zinc-500 dark:text-zinc-400">Henüz yük ilanı yok veya filtreye uygun kayıt bulunamadı.</p>
-                            <a href="{{ route('defter.index') }}" class="inline-block mt-3 text-sm font-medium text-amber-600 dark:text-amber-400 hover:underline">Filtreleri temizle</a>
-                        </div>
-                    @endforelse
+                </article>
+            @empty
+                <div class="rounded-3xl bg-kraft-50 dark:bg-zinc-900 p-10 flex flex-wrap items-center gap-8">
+                    @include('partials.art', ['name' => 'boxes', 'class' => 'w-24'])
+                    <div><h2 class="np-h2">{{ $filtreli ? 'Bu aramaya uyan ilan yok' : 'Defter şu an boş' }}</h2><p class="np-lead mt-2">{{ $filtreli ? 'Başka bir şehir deneyin.' : 'İlk ilanı siz yazın.' }}</p>@if($filtreli)<a href="{{ route('defter.index') }}" class="btn-primary mt-5">Tüm ilanlar</a>@endif</div>
                 </div>
-
-                @if($ilanlar->hasPages())
-                    <div class="mt-8">{{ $ilanlar->links() }}</div>
-                @endif
-            </div>
-
-            {{-- Sağ sütun: Reklamlar --}}
-            @php $reklamSidebar = \App\Models\AdZone::getForPagePosition('defter', 'sidebar', 5); @endphp
-            @if($reklamSidebar->isNotEmpty())
-                <aside class="lg:w-72 shrink-0 mt-8 lg:mt-0 space-y-4">
-                    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Reklamlar</p>
-                    @foreach($reklamSidebar as $reklam)
-                        <div class="defter-reklam card-premium-flat p-4 overflow-hidden">
-                            @if($reklam->isCode())
-                                {!! $reklam->kod !!}
-                            @else
-                                @if($reklam->link)<a href="{{ $reklam->link }}" target="_blank" rel="noopener noreferrer nofollow" class="block">@endif
-                                @if($reklam->resim)<img src="{{ $reklam->resim }}" alt="{{ $reklam->baslik ?? 'Reklam' }}" class="w-full h-32 object-cover rounded-lg mb-2" loading="lazy">@endif
-                                @if($reklam->baslik)<p class="font-semibold text-zinc-900 dark:text-white">{{ $reklam->baslik }}</p>@endif
-                                @if($reklam->link)</a>@endif
-                            @endif
-                        </div>
-                    @endforeach
-                </aside>
-            @endif
+            @endforelse
+            @if($ilanlar->hasPages())<div class="pt-6">{{ $ilanlar->links() }}</div>@endif
+            <div class="pt-4">@include('partials.ad-zone', ['sayfa' => 'defter', 'konum' => 'alt', 'limit' => 2])</div>
         </div>
 
-        {{-- Alt reklam alanı --}}
-        @php $reklamAlt = \App\Models\AdZone::getForPagePosition('defter', 'alt', 2); @endphp
-        @if($reklamAlt->isNotEmpty())
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10 pt-8 border-t border-zinc-200 dark:border-zinc-700">
-                @foreach($reklamAlt as $reklam)
-                    <div class="defter-reklam rounded-2xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-white dark:bg-zinc-800 p-4">
-                        @if($reklam->isCode())
-                            {!! $reklam->kod !!}
-                        @else
-                            @if($reklam->link)<a href="{{ $reklam->link }}" target="_blank" rel="noopener noreferrer nofollow" class="block">@endif
-                            @if($reklam->resim)<img src="{{ $reklam->resim }}" alt="{{ $reklam->baslik ?? 'Reklam' }}" class="w-full h-20 object-cover rounded-lg mb-2" loading="lazy">@endif
-                            @if($reklam->baslik)<p class="font-medium text-zinc-900 dark:text-white">{{ $reklam->baslik }}</p>@endif
-                            @if($reklam->link)</a>@endif
-                        @endif
+        <aside class="lg:sticky lg:top-24 space-y-6" aria-label="Reklam ve öne çıkanlar">
+            @foreach($reklamlar as $reklam)
+                <div class="np-ad">
+                    <span class="np-ad__tag">Reklam</span>
+                    @if($reklam->isCode()){!! $reklam->kod !!}@else
+                        @if($reklam->link)<a href="{{ $reklam->link }}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="block group">@endif
+                        @if($reklam->resim)<span class="block overflow-hidden rounded-2xl"><img src="{{ $reklam->resim }}" alt="{{ $reklam->baslik ?? 'Reklam' }}" class="np-zoom w-full aspect-[16/10] object-cover" loading="lazy"></span>@endif
+                        @if($reklam->baslik)<span class="block mt-3 text-lg font-semibold tracking-tight">{{ $reklam->baslik }}</span>@endif
+                        @if($reklam->link)</a>@endif
+                    @endif
+                </div>
+            @endforeach
+            @if(($show_firmalar_page ?? true) && $goldFirmalar->isNotEmpty())
+                <section aria-labelledby="gold-defter">
+                    <h2 id="gold-defter" class="text-2xl font-semibold tracking-[-0.025em]">Gold firmalar</h2>
+                    <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-1 gap-4" data-stagger>
+                        @foreach($goldFirmalar as $firma)
+                            <article class="np-gold np-gold--mini">
+                                <div class="np-gold__in">
+                                    <div class="flex items-center gap-4">
+                                        @include('firmalar.partials.logo', ['firma' => $firma, 'boy' => 'w-16 h-16 text-2xl', 'renk' => 'np-goldfill'])
+                                        <div class="min-w-0">
+                                            <h3 class="text-lg font-semibold tracking-tight leading-snug"><a href="{{ route('firmalar.show', $firma) }}" class="after:absolute after:inset-0">{{ $firma->name }}</a></h3>
+                                            <p class="text-emerald-200">{{ $firma->city ?: 'Türkiye geneli' }}</p>
+                                        </div>
+                                    </div>
+                                    @if($firma->reviews_count > 0)<p class="mt-4 flex items-center gap-2 text-sm"><span class="np-stars text-base" style="--p:{{ round((float) $firma->reviews_avg_rating * 20) }}%" aria-hidden="true">★★★★★</span><b class="tabular-nums">{{ number_format((float) $firma->reviews_avg_rating, 1, ',', '.') }}</b><span class="text-emerald-200">{{ $firma->reviews_count }} yorum</span></p>@endif
+                                    <a href="{{ route('ihale.create', ['for_company' => $firma->id]) }}" class="np-goldbtn relative z-10 mt-5">Teklif iste</a>
+                                </div>
+                            </article>
+                        @endforeach
                     </div>
-                @endforeach
-            </div>
-        @endif
+                </section>
+            @endif
+            <a href="{{ route('contact.index', ['konu' => 'Reklam']) }}" class="np-adslot group">
+                @include('partials.art', ['name' => 'kamyon', 'class' => 'w-56'])
+                <span class="block text-xl font-semibold tracking-tight mt-3">Reklamınız burada olsun</span>
+                <span class="block mt-1 text-zinc-700 dark:text-zinc-300">Defteri açan nakliyecilere görünün. Bize yazın.</span>
+            </a>
+            @if($sonIhaleler->isNotEmpty())
+                <section class="rounded-3xl bg-emerald-50 dark:bg-zinc-900 p-6">
+                    <h2 class="text-xl font-semibold tracking-tight">Yeni müşteri ihaleleri</h2>
+                    <ul class="mt-3">@foreach($sonIhaleler as $ihale)<li><a href="{{ route('ihaleler.show', $ihale) }}" class="np-link w-full">{{ $ihale->from_city }}@if($ihale->to_city) → {{ $ihale->to_city }}@endif</a></li>@endforeach</ul>
+                    <a href="{{ route('ihaleler.index') }}" class="btn-primary w-full mt-4">Teklif ver</a>
+                </section>
+            @endif
+        </aside>
     </div>
 </div>
 

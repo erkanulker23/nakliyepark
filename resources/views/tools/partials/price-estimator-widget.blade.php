@@ -14,214 +14,100 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 @endpush
-<div class="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg overflow-visible" id="price-estimator">
-    <div class="p-4 sm:p-5 border-b border-zinc-200 dark:border-zinc-800 bg-gradient-to-r from-emerald-50/80 to-teal-50/50 dark:from-emerald-950/20 dark:to-zinc-900">
-        <h2 class="text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-            <span class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-            Nakliye Bilgileri
-        </h2>
-        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Tüm alanları doldurun; fiyat tahmini otomatik güncellenir.</p>
-    </div>
-
-    <div class="p-4 sm:p-6 space-y-5">
-        {{-- Hizmet tipi --}}
-        <div>
-            <label for="service_type" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Hizmet tipi</label>
-            <select id="service_type" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                @foreach(\App\Models\Ihale::serviceTypeLabels() as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        {{-- Eşya durumu (oda tipi) — ihale gibi; sadece uluslararasıda hacim (m³) --}}
-        <div id="room-type-wrap">
-            <label for="room_type" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Eşya durumu (oda tipi) *</label>
-            <select id="room_type" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                @foreach(array_keys($config['room_type_factors'] ?? []) as $room)
-                    @php
-                        $factors = $config['room_type_factors'] ?? [];
-                        $factor = $factors[$room] ?? 1;
-                    @endphp
-                    <option value="{{ $room }}" data-factor="{{ $factor }}">{{ $room }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div id="volume-wrap" class="hidden">
-            <label for="volume_m3" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Tahmini hacim (m³) *</label>
-            <input type="number" id="volume_m3" min="1" max="500" step="1" value="30" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Örn. 40">
-        </div>
-
-        {{-- Türkiye: İl + İlçe, mesafe otomatik --}}
-        <div id="turkey-location-wrap" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-2">
-                    <label for="from_province" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Nereden (il / ilçe)</label>
-                    <select id="from_province" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                        <option value="">İl seçin</option>
-                    </select>
-                    <select id="from_district" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" disabled>
-                        <option value="">Önce il seçin</option>
-                    </select>
-                </div>
-                <div class="space-y-2">
-                    <label for="to_province" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Nereye (il / ilçe)</label>
-                    <select id="to_province" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                        <option value="">İl seçin</option>
-                    </select>
-                    <select id="to_district" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" disabled>
-                        <option value="">Önce il seçin</option>
-                    </select>
-                </div>
-            </div>
-            <div id="distance-display" class="rounded-xl bg-zinc-100 dark:bg-zinc-800/50 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-400">
-                <span id="distance-label">Mesafe: İl ve ilçe seçin, otomatik hesaplanacak</span>
-            </div>
-        </div>
-
-        {{-- Uluslararası: Ülke + şehir, mesafe elle (km) --}}
-        <div id="international-location-wrap" class="hidden space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-2">
-                    <label for="from_country" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Çıkış ülkesi</label>
-                    <select id="from_country" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                        <option value="">Ülke seçin</option>
-                        @foreach($config['countries'] ?? ['Türkiye', 'Almanya', 'Hollanda', 'Fransa', 'İngiltere', 'ABD', 'Diğer'] as $c)
-                            <option value="{{ $c }}">{{ $c }}</option>
-                        @endforeach
-                    </select>
-                    <input type="text" id="from_city_int" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Şehir (opsiyonel)">
-                </div>
-                <div class="space-y-2">
-                    <label for="to_country" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Varış ülkesi</label>
-                    <select id="to_country" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                        <option value="">Ülke seçin</option>
-                        @foreach($config['countries'] ?? ['Türkiye', 'Almanya', 'Hollanda', 'Fransa', 'İngiltere', 'ABD', 'Diğer'] as $c)
-                            <option value="{{ $c }}">{{ $c }}</option>
-                        @endforeach
-                    </select>
-                    <input type="text" id="to_city_int" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Şehir (opsiyonel)">
-                </div>
-            </div>
-            <div>
-                <label for="distance_km_manual" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Tahmini mesafe (km)</label>
-                <input type="number" id="distance_km_manual" min="0" max="20000" step="1" value="0" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Örn. 2500">
-            </div>
-        </div>
-
-        <input type="hidden" id="distance_km" value="0">
-
-        {{-- Harita: iller seçildikten sonra karayolu rotası --}}
-        <div id="price-estimator-map-wrapper" class="relative rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800/50 hidden shadow-lg">
-            <div id="price-estimator-map-container" class="w-full" style="height: 320px;">
-                <div id="price-estimator-map" class="w-full h-full"></div>
-            </div>
-            <div id="price-estimator-map-legend" class="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-auto flex items-center justify-center gap-4 text-sm bg-white/95 dark:bg-zinc-900/95 backdrop-blur rounded-lg px-3 py-2 shadow">
-                <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span> Nereden</span>
-                <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Nereye</span>
-            </div>
-        </div>
-
-        {{-- Kat bilgisi --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label for="from_floor" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Çıkış katı</label>
-                <select id="from_floor" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                    <option value="0">Zemin</option>
-                    @for($i = 1; $i <= 10; $i++)
-                        <option value="{{ $i }}">{{ $i }}. kat</option>
-                    @endfor
-                    <option value="15">11+ kat</option>
-                </select>
-            </div>
-            <div>
-                <label for="to_floor" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Varış katı</label>
-                <select id="to_floor" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
-                    <option value="0">Zemin</option>
-                    @for($i = 1; $i <= 10; $i++)
-                        <option value="{{ $i }}">{{ $i }}. kat</option>
-                    @endfor
-                    <option value="15">11+ kat</option>
-                </select>
-            </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Çıkışta asansör var mı?</label>
-                <div class="flex gap-3">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="from_elevator" value="1" class="w-4 h-4 text-emerald-500 accent-emerald-500">
-                        <span class="text-sm">Evet</span>
-                    </label>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="from_elevator" value="0" checked class="w-4 h-4 text-emerald-500 accent-emerald-500">
-                        <span class="text-sm">Hayır</span>
-                    </label>
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Varışta asansör var mı?</label>
-                <div class="flex gap-3">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="to_elevator" value="1" class="w-4 h-4 text-emerald-500 accent-emerald-500">
-                        <span class="text-sm">Evet</span>
-                    </label>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="to_elevator" value="0" checked class="w-4 h-4 text-emerald-500 accent-emerald-500">
-                        <span class="text-sm">Hayır</span>
-                    </label>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Sonuç --}}
-    <div class="p-4 sm:p-6 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30">
-        <div id="result-box" class="rounded-xl border-2 border-emerald-200/80 dark:border-emerald-800/80 bg-emerald-50/80 dark:bg-emerald-950/30 p-5 sm:p-6">
-            <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Tahmini fiyat</p>
-            <p class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                <span id="price-display">0</span> ₺
-            </p>
-            <div id="price-details" class="mt-2 text-xs text-zinc-500 dark:text-zinc-400 space-y-0.5"></div>
-            @if($priceHistoryLast10->isNotEmpty())
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2" id="price-last-at">En son hesaplama: {{ $priceHistoryLast10->first()->created_at->format('d.m.Y H:i') }}</p>
-            @else
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 hidden" id="price-last-at"></p>
-            @endif
-            @if($showEmbedLink)
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Bu tahmin referans amaçlıdır. Kesin fiyat için <a href="{{ $ihaleCreateUrl }}" class="text-emerald-600 dark:text-emerald-400 hover:underline">ihale açın</a> ve firmalardan teklif alın.</p>
-            @endif
-        </div>
-        <div id="local-message" class="hidden mt-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4">
-            <p class="text-sm text-amber-800 dark:text-amber-200">{{ $config['local_transport_message'] ?? 'Lütfen çağrı merkezimizden şehir içi nakliye fiyatlarını öğreniniz.' }}</p>
-            <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Please obtain the prices for local transportation from our call center.</p>
-        </div>
-
-        <section id="son-10-fiyat-section" class="mt-6 pt-5 border-t-2 border-zinc-200 dark:border-zinc-700" aria-labelledby="son-fiyat-baslik">
-            <h3 id="son-fiyat-baslik" class="text-base font-semibold text-zinc-900 dark:text-white mb-1">Son 10 tahmini fiyat hesaplaması</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">Site genelinde yapılan son hesaplamalar; detaylar hemen altında listelenir.</p>
-            <div id="price-history-list" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/30 divide-y divide-zinc-200 dark:divide-zinc-700 overflow-hidden min-h-[120px]">
-                <p class="p-4 text-sm text-zinc-500 dark:text-zinc-400 {{ $priceHistoryLast10->isNotEmpty() ? 'hidden' : '' }}" id="price-history-empty">Henüz fiyat hesaplaması yapılmadı. Mesafe ve diğer bilgileri girince tahmin otomatik hesaplanır ve burada listelenir.</p>
-                @foreach($priceHistoryLast10 as $item)
-                        <div class="price-history-item px-4 py-3 text-sm">
-                            <div class="flex items-center justify-between gap-3 flex-wrap">
-                                <span class="text-zinc-600 dark:text-zinc-300 truncate">{{ $item->route_label ?: ($item->from_label && $item->to_label ? $item->from_label . ' → ' . $item->to_label : '—') }}</span>
-                                <span class="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">{{ number_format($item->price, 0, ',', '.') }} ₺</span>
-                            </div>
-                            @if($item->km || $item->room_label || $item->service_type)
-                                <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{{ implode(' · ', array_filter([$item->km ? $item->km . ' km' : null, $item->room_label, $item->service_type])) }}</div>
-                            @endif
-                            @if($item->created_at)
-                                <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{{ $item->created_at->format('d.m.Y H:i') }}</div>
-                            @endif
-                        </div>
+<div class="np-calc" id="price-estimator">
+    <div class="np-calc__form">
+        <section>
+            <h2>Ne taşınacak?</h2>
+            <select id="service_type" class="sr-only" tabindex="-1" aria-hidden="true">@foreach(\App\Models\Ihale::serviceTypeLabels() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" data-bind="service_type">
+                @foreach(['evden_eve_nakliyat' => 'home', 'sehirlerarasi_nakliyat' => 'truck', 'parca_esya_tasimaciligi' => 'sofa', 'ofis_tasima' => 'office', 'esya_depolama' => 'storage', 'uluslararasi_nakliyat' => 'globe'] as $key => $art)
+                    <label class="np-choice !min-h-[7rem] !flex-col !items-start !text-base"><input type="radio" name="_hizmet" value="{{ $key }}" @checked($loop->first)>@include('partials.art', ['name' => $art, 'class' => 'w-10'])<span>{{ \App\Models\Ihale::serviceTypeLabels()[$key] ?? $key }}</span></label>
                 @endforeach
             </div>
         </section>
+        <section id="room-type-wrap">
+            <h2>Eviniz ne büyüklükte?</h2>
+            <select id="room_type" class="sr-only" tabindex="-1" aria-hidden="true">@foreach($config['room_type_factors'] ?? [] as $room => $factor)<option value="{{ $room }}" data-factor="{{ $factor }}">{{ $room }}</option>@endforeach</select>
+            <div class="flex flex-wrap gap-2" data-bind="room_type">
+                @foreach(array_keys($config['room_type_factors'] ?? []) as $room)<label class="np-pick is-big"><input type="radio" name="_oda" value="{{ $room }}" class="sr-only" @checked($loop->first)><span>{{ $room }}</span></label>@endforeach
+            </div>
+        </section>
+        <section id="volume-wrap" class="hidden">
+            <h2><label for="volume_m3">Yaklaşık kaç m³?</label></h2>
+            <input type="number" id="volume_m3" min="1" max="500" step="1" value="30" class="input-touch max-w-48 min-h-[56px] text-lg">
+            <p class="mt-2 text-zinc-600 dark:text-zinc-400">Bilmiyorsanız <a class="underline underline-offset-4" href="{{ route('tools.volume') }}">hacim aracıyla</a> hesaplayın.</p>
+        </section>
+        <section>
+            <h2>Nereden nereye?</h2>
+            <div id="turkey-location-wrap" class="grid sm:grid-cols-2 gap-4">
+                @foreach(['from' => 'Nereden', 'to' => 'Nereye'] as $d => $ad)
+                    <div class="np-stopbox">
+                        <label for="{{ $d }}_province" class="text-lg font-semibold">{{ $ad }}</label>
+                        <select id="{{ $d }}_province" class="input-touch mt-3"><option value="">İl seçin</option></select>
+                        <label for="{{ $d }}_district" class="sr-only">{{ $ad }} ilçe</label>
+                        <select id="{{ $d }}_district" class="input-touch mt-3" disabled><option value="">Önce il seçin</option></select>
+                    </div>
+                @endforeach
+                <p id="distance-display" class="sm:col-span-2 text-zinc-600 dark:text-zinc-400"><span id="distance-label">İlleri seçin, mesafeyi biz hesaplayalım.</span></p>
+            </div>
+            <div id="international-location-wrap" class="hidden grid sm:grid-cols-2 gap-4">
+                @foreach(['from' => 'Çıkış', 'to' => 'Varış'] as $d => $ad)
+                    <div class="np-stopbox">
+                        <label for="{{ $d }}_country" class="text-lg font-semibold">{{ $ad }} ülkesi</label>
+                        <select id="{{ $d }}_country" class="input-touch mt-3"><option value="">Ülke seçin</option>@foreach($config['countries'] ?? ['Türkiye', 'Almanya', 'Diğer'] as $c)<option value="{{ $c }}">{{ $c }}</option>@endforeach</select>
+                        <label for="{{ $d }}_city_int" class="sr-only">{{ $ad }} şehri</label>
+                        <input type="text" id="{{ $d }}_city_int" class="input-touch mt-3" placeholder="Şehir (isteğe bağlı)" maxlength="80">
+                    </div>
+                @endforeach
+                <div class="sm:col-span-2"><label for="distance_km_manual" class="block font-medium mb-1.5">Yaklaşık mesafe (km)</label><input type="number" id="distance_km_manual" min="0" max="10000" step="1" value="0" class="input-touch max-w-48"></div>
+            </div>
+            <input type="hidden" id="distance_km" value="0">
+            <div id="price-estimator-map-wrapper" class="relative mt-4 rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 hidden"><div id="price-estimator-map-container" class="w-full h-72"><div id="price-estimator-map" class="w-full h-full"></div></div></div>
+        </section>
+        <section>
+            <h2>Kaçıncı kat?</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div class="np-stopbox">
+                    <p class="text-lg font-semibold">Çıkış</p>
+                    <label for="from_floor" class="sr-only">Çıkış katı</label>
+                    <select id="from_floor" class="input-touch mt-3"><option value="0">Zemin kat</option>@for($i = 1; $i <= 10; $i++)<option value="{{ $i }}">{{ $i }}. kat</option>@endfor<option value="15">11. kat ve üstü</option></select>
+                    <div class="np-seg mt-3" role="group" aria-label="Çıkış asansör"><label><input type="radio" name="from_elevator" value="1"><span>Asansör var</span></label><label><input type="radio" name="from_elevator" value="0" checked><span>Yok</span></label></div>
+                </div>
+                <div class="np-stopbox">
+                    <p class="text-lg font-semibold">Varış</p>
+                    <label for="to_floor" class="sr-only">Varış katı</label>
+                    <select id="to_floor" class="input-touch mt-3"><option value="0">Zemin kat</option>@for($i = 1; $i <= 10; $i++)<option value="{{ $i }}">{{ $i }}. kat</option>@endfor<option value="15">11. kat ve üstü</option></select>
+                    <div class="np-seg mt-3" role="group" aria-label="Varış asansör"><label><input type="radio" name="to_elevator" value="1"><span>Asansör var</span></label><label><input type="radio" name="to_elevator" value="0" checked><span>Yok</span></label></div>
+                </div>
+            </div>
+        </section>
     </div>
+    <aside class="np-calc__out" aria-live="polite">
+        <div id="local-message">
+            <p class="text-emerald-200">Tahmini fiyat</p>
+            <p class="mt-3 text-3xl font-semibold tracking-[-0.03em] leading-tight" id="price-wait">İlleri seçin, fiyat burada çıksın</p>
+        </div>
+        <div id="result-box" class="hidden">
+            <p class="text-emerald-200">Yaklaşık</p>
+            <p class="np-price"><span id="price-display">0</span> ₺</p>
+            <div id="price-details" class="np-sum mt-6 pt-6 border-t border-emerald-800"></div>
+        </div>
+        <div class="np-calc__road" aria-hidden="true">@include('partials.art', ['name' => 'kamyon-yan', 'class' => 'w-52'])</div>
+        <a href="{{ $ihaleCreateUrl }}" id="price-cta" @if($showEmbedLink && request()->routeIs('*.embed')) target="_blank" rel="noopener" @endif class="btn-touch mt-6 w-full bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] text-base">Gerçek teklifleri al</a>
+        <p class="mt-4 text-emerald-100 leading-relaxed">Bu rakam bir tahmindir. Kesin fiyatı ihale açınca firmalar verir.</p>
+    </aside>
 </div>
+
+<section class="mt-14" aria-labelledby="son-fiyat-baslik">
+    <h2 id="son-fiyat-baslik" class="np-h2">Son hesaplamalar</h2>
+    <p id="price-last-at" class="hidden"></p>
+    <div id="price-history-list" class="mt-6 grid sm:grid-cols-2 xl:grid-cols-5 gap-3">
+        <p class="col-span-full text-zinc-600 dark:text-zinc-400 {{ $priceHistoryLast10->isNotEmpty() ? 'hidden' : '' }}" id="price-history-empty">Henüz hesaplama yok. İlkini siz yapın.</p>
+        @foreach($priceHistoryLast10 as $item)
+            <div class="price-history-item np-hist"><b>{{ number_format($item->price, 0, ',', '.') }} ₺</b><span>{{ $item->route_label ?: 'Rota belirtilmedi' }}</span><small>{{ implode(', ', array_filter([$item->km ? $item->km.' km' : null, $item->room_label])) }}</small></div>
+        @endforeach
+    </div>
+</section>
 
 @push('scripts')
 <script>
@@ -259,6 +145,41 @@
     const resultBox = document.getElementById('result-box');
     const localMessage = document.getElementById('local-message');
     const mapWrapper = document.getElementById('price-estimator-map-wrapper');
+
+    // Görsel seçenekleri alttaki listelere bağlar
+    document.querySelectorAll('[data-bind]').forEach((box) => box.addEventListener('change', (e) => {
+        const target = document.getElementById(box.dataset.bind);
+        target.value = e.target.value;
+        target.dispatchEvent(new Event('change'));
+    }));
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let shown = 0;
+    let saveTimer = null;
+    let countRun = 0;
+    function countTo(value) {
+        const run = ++countRun;
+        const from = shown;
+        shown = value;
+        if (calm) { priceDisplayEl.textContent = value.toLocaleString('tr-TR'); return; }
+        const start = performance.now();
+        const tick = (now) => {
+            if (run !== countRun) return;
+            const t = Math.min(1, (now - start) / 700);
+            priceDisplayEl.textContent = Math.round(from + (value - from) * (1 - (1 - t) ** 3)).toLocaleString('tr-TR');
+            if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+    function straightKm(a, b) {
+        const r = Math.PI / 180;
+        const h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
+        return Math.round(12742 * Math.asin(Math.sqrt(h)) * 1.3);
+    }
+    function useKm(km, from, to, approx) {
+        distanceEl.value = km;
+        distanceLabel.textContent = (from.name || '') + ' → ' + (to.name || '') + ': ' + (approx ? 'yaklaşık ' : '') + km.toLocaleString('tr-TR') + ' km';
+        calculate();
+    }
 
     let provinces = [];
     let priceEstimatorMap = null;
@@ -316,6 +237,8 @@
         if (km === 0) {
             if (resultBox) resultBox.classList.add('hidden');
             if (localMessage) localMessage.classList.remove('hidden');
+            const picked = isInternational() || (fromProvince.value && toProvince.value);
+            document.getElementById('price-wait').textContent = isInternational() ? 'Mesafeyi yazın, fiyat burada çıksın' : picked ? 'İlçeleri de seçin, mesafe hesaplansın' : 'İlleri seçin, fiyat burada çıksın';
             return;
         }
 
@@ -338,24 +261,36 @@
             if (minForRoom != null) fiyat = Math.max(fiyat, minForRoom);
         }
 
-        const formatted = fiyat.toLocaleString('tr-TR');
-        if (priceDisplayEl) priceDisplayEl.textContent = formatted;
+        if (priceDisplayEl) countTo(fiyat);
 
         var fromName = '';
         var toName = '';
         if (isInternational()) {
-            fromName = (fromCountry?.options[fromCountry?.selectedIndex]?.text || '') + (document.getElementById('from_city_int')?.value ? ', ' + document.getElementById('from_city_int').value : '');
-            toName = (toCountry?.options[toCountry?.selectedIndex]?.text || '') + (document.getElementById('to_city_int')?.value ? ', ' + document.getElementById('to_city_int').value : '');
+            fromName = [document.getElementById('from_city_int').value.trim(), fromCountry.value].filter(Boolean).join(', ');
+            toName = [document.getElementById('to_city_int').value.trim(), toCountry.value].filter(Boolean).join(', ');
         } else {
-            fromName = fromDistrict?.options[fromDistrict?.selectedIndex]?.text || fromProvince?.options[fromProvince?.selectedIndex]?.text || '';
-            toName = toDistrict?.options[toDistrict?.selectedIndex]?.text || toProvince?.options[toProvince?.selectedIndex]?.text || '';
+            fromName = [fromDistrict.value ? fromDistrict.selectedOptions[0].text : '', fromProvince.selectedOptions[0].text].filter(Boolean).join(', ');
+            toName = [toDistrict.value ? toDistrict.selectedOptions[0].text : '', toProvince.selectedOptions[0].text].filter(Boolean).join(', ');
         }
         const roomLabel = isInternational() ? (volumeEl?.value ? volumeEl.value + ' m³' : '') : (roomTypeEl?.options[roomTypeEl?.selectedIndex]?.text ?? '');
-        const details = [fromName && toName ? fromName + ' → ' + toName : '', 'Mesafe: ' + km + ' km', roomLabel ? 'Eşya/hacim: ' + roomLabel : ''].filter(Boolean);
-        if (priceDetailsEl) priceDetailsEl.innerHTML = details.map(d => '<div>' + d + '</div>').join('');
+        const rows = [['Mesafe', km.toLocaleString('tr-TR') + ' km'], [isInternational() ? 'Hacim' : 'Ev', roomLabel], ['Kat farkı', getFloorSurcharge().toLocaleString('tr-TR') + ' ₺']];
+        priceDetailsEl.replaceChildren(...rows.filter((r) => r[1]).map(([k, v]) => {
+            const row = document.createElement('div');
+            const key = document.createElement('span');
+            const val = document.createElement('b');
+            key.textContent = k;
+            val.textContent = v;
+            row.append(key, val);
+            return row;
+        }));
+        const ask = new URLSearchParams({ hizmet: serviceTypeEl.value });
+        if (!isInternational()) { ask.set('nereden', fromProvince.selectedOptions[0].text); ask.set('nereye', toProvince.selectedOptions[0].text); }
+        document.getElementById('price-cta').href = ihaleCreateUrl + '?' + ask;
 
-        var routeLabel = (fromName && toName) ? fromName + ' → ' + toName : '';
-        savePriceHistory(fromName, toName, km, fiyat, roomLabel, routeLabel);
+        var routeLabel = (fromName && toName) ? fromName + ' → ' + toName : (isInternational() ? 'Uluslararası taşıma' : '');
+        // Her tıklamada değil, seçim bitince bir kez kaydedilir
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => savePriceHistory(fromName, toName, km, fiyat, roomLabel, routeLabel), 2500);
     }
 
     function savePriceHistory(fromName, toName, km, price, roomLabel, routeLabel) {
@@ -375,20 +310,6 @@
             .catch(function() { renderPriceHistory([]); });
     }
 
-    function formatPriceDateTime(isoStr) {
-        if (!isoStr) return '';
-        try {
-            var d = new Date(isoStr);
-            if (isNaN(d.getTime())) return '';
-            var day = String(d.getDate()).padStart(2, '0');
-            var month = String(d.getMonth() + 1).padStart(2, '0');
-            var year = d.getFullYear();
-            var h = String(d.getHours()).padStart(2, '0');
-            var m = String(d.getMinutes()).padStart(2, '0');
-            return day + '.' + month + '.' + year + ' ' + h + ':' + m;
-        } catch (e) { return ''; }
-    }
-
     function renderPriceHistory(list) {
         var container = document.getElementById('price-history-list');
         var emptyEl = document.getElementById('price-history-empty');
@@ -404,22 +325,14 @@
         }
         if (emptyEl) emptyEl.classList.add('hidden');
         if (lastAtEl && list[0] && list[0].created_at) {
-            lastAtEl.textContent = 'En son hesaplama: ' + formatPriceDateTime(list[0].created_at);
-            lastAtEl.classList.remove('hidden');
         }
         container.querySelectorAll('.price-history-item').forEach(function(el) { el.remove(); });
         list.forEach(function(item) {
-            var div = document.createElement('div');
-            div.className = 'price-history-item px-4 py-3 text-sm';
-            var route = (item.route || (item.from && item.to ? item.from + ' → ' + item.to : '') || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            var priceStr = (item.price != null) ? Number(item.price).toLocaleString('tr-TR') + ' ₺' : '';
-            var detay = [];
-            if (item.km) detay.push(item.km + ' km');
-            if (item.room) detay.push(item.room);
-            if (item.service_type) detay.push(item.service_type);
-            var detayStr = detay.length ? detay.join(' · ') : '';
-            var dateStr = item.created_at ? '<div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">' + formatPriceDateTime(item.created_at) + '</div>' : '';
-            div.innerHTML = '<div class="flex items-center justify-between gap-3 flex-wrap"><span class="text-zinc-600 dark:text-zinc-300 truncate">' + route + '</span><span class="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">' + priceStr + '</span></div>' + (detayStr ? '<div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">' + detayStr + '</div>' : '') + dateStr;
+            // Metin olarak yazılır: kayıtlar dışarıdan geldiği için HTML çalıştırılmaz
+            const div = document.createElement('div');
+            div.className = 'price-history-item np-hist';
+            const parts = [['b', Number(item.price || 0).toLocaleString('tr-TR') + ' ₺'], ['span', item.route || 'Rota belirtilmedi'], ['small', [item.km ? item.km + ' km' : '', item.room].filter(Boolean).join(', ')]];
+            parts.forEach(([tag, text]) => { const el = document.createElement(tag); el.textContent = text; div.appendChild(el); });
             container.appendChild(div);
         });
     }
@@ -506,7 +419,7 @@
                 return;
             }
             mapWrapper.classList.remove('hidden');
-            if (typeof L === 'undefined') return;
+            if (typeof L === 'undefined') { mapWrapper.classList.add('hidden'); useKm(straightKm(from, to), from, to, true); return; }
             if (!priceEstimatorMap) {
                 priceEstimatorMap = L.map('price-estimator-map').setView([from.lat, from.lng], 6);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -528,23 +441,21 @@
                     if (data.code === 'Ok' && data.routes && data.routes[0]) {
                         const route = data.routes[0];
                         const roadKm = route.distance != null ? Math.round(route.distance / 1000) : null;
-                        if (roadKm != null && distanceEl) {
-                            distanceEl.value = roadKm;
-                            if (distanceLabel) distanceLabel.textContent = 'Mesafe: ' + roadKm + ' km (' + (from.name || '') + ' → ' + (to.name || '') + ')';
-                            calculate();
-                        }
+                        if (roadKm != null) useKm(roadKm, from, to, false);
                         if (route.geometry && route.geometry.coordinates && route.geometry.coordinates.length) {
                             const lineCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-                            priceEstimatorLine = L.polyline(lineCoords, { color: '#059669', weight: 4, opacity: 0.9 }).addTo(priceEstimatorMap);
+                            priceEstimatorLine = L.polyline(lineCoords, { color: '#0b719e', weight: 4, opacity: 0.9 }).addTo(priceEstimatorMap);
                             priceEstimatorMap.fitBounds(L.latLngBounds(lineCoords), { padding: [30, 30], maxZoom: 12 });
                             return;
                         }
                     }
-                    priceEstimatorLine = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#059669', weight: 4, opacity: 0.9 }).addTo(priceEstimatorMap);
+                    priceEstimatorLine = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#0b719e', weight: 4, opacity: 0.9 }).addTo(priceEstimatorMap);
                     priceEstimatorMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
                 })
-                .catch(function() {
-                    priceEstimatorLine = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#059669', weight: 4, opacity: 0.9 }).addTo(priceEstimatorMap);
+                .catch(function(e) {
+                    if (e.name === 'AbortError') return;
+                    useKm(straightKm(from, to), from, to, true);
+                    priceEstimatorLine = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#0b719e', weight: 4, opacity: 0.9 }).addTo(priceEstimatorMap);
                     priceEstimatorMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
                 });
         });
@@ -559,7 +470,7 @@
         }
         if (!fromProvince?.value || !toProvince?.value) {
             if (distanceEl) distanceEl.value = '0';
-            if (distanceLabel) distanceLabel.textContent = 'Mesafe: İl ve ilçe seçin, otomatik hesaplanacak';
+            if (distanceLabel) distanceLabel.textContent = 'İlleri seçin, mesafeyi biz hesaplayalım.';
             if (mapWrapper) mapWrapper.classList.add('hidden');
             calculate();
             return;

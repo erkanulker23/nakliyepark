@@ -68,7 +68,7 @@ class SettingController extends Controller
             'openai_blog_model' => Setting::get('openai_blog_model', env('OPENAI_BLOG_MODEL', 'gpt-4o-mini')),
             'payment_enabled' => Setting::get('payment_enabled', '0'),
             'iyzico_api_key' => Setting::get('iyzico_api_key', ''),
-            'iyzico_secret_key' => Setting::get('iyzico_secret_key', ''),
+            'iyzico_secret_key' => '',
             'iyzico_sandbox' => Setting::get('iyzico_sandbox', '1'),
         ];
         $mailTemplateKeys = [

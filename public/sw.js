@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nakliyepark-v3';
+const CACHE_NAME = 'nakliyepark-v5';
 const urlsToCache = ['/css/app.css', '/build/assets/app.js', '/build/assets/app.css'];
 
 // Sayfa (HTML) istekleri asla cache'lenmez: giriş durumu her istekte sunucudan gelir
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   const url = event.request.url;
 
   // Sayfa istekleri: her zaman ağdan, cache yok (oturum tutarlılığı)
-  if (isDocumentRequest(event.request) || isPanelUrl(url)) {
+  if (isDocumentRequest(event.request) || isPanelUrl(url) || new URL(url).pathname.startsWith('/api/')) {
     event.respondWith(fetch(event.request));
     return;
   }

@@ -46,7 +46,7 @@
                     <td>{{ $t->company->name ?? '-' }}</td>
                     <td class="font-medium">{{ number_format($t->amount, 0, ',', '.') }} ₺</td>
                     <td>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $t->status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">{{ $t->status }}</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $t->status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">{{ ['pending' => 'Beklemede', 'accepted' => 'Kabul edildi', 'rejected' => 'Reddedildi'][$t->status] ?? $t->status }}</span>
                     </td>
                     <td class="text-slate-500 text-sm">{{ $t->created_at->format('d.m.Y H:i') }}</td>
                     <td class="text-right">

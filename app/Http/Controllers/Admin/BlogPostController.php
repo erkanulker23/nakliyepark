@@ -30,7 +30,9 @@ class BlogPostController extends Controller
         }
         if ($request->filled('status')) {
             if ($request->status === 'published') {
-                $query->whereNotNull('published_at');
+                $query->published();
+            } elseif ($request->status === 'scheduled') {
+                $query->where('published_at', '>', now());
             } elseif ($request->status === 'draft') {
                 $query->whereNull('published_at');
             }

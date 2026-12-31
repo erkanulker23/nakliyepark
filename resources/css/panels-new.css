@@ -3,7 +3,6 @@
  * Admin, Nakliyeci, Müşteri panelleri için ortak tasarım dili
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
   --app-bg: #f8fafc;
@@ -12,15 +11,15 @@
   --app-border: #e2e8f0;
   --app-text: #0f172a;
   --app-text-muted: #64748b;
-  --app-accent: #4f46e5;
-  --app-accent-hover: #4338ca;
-  --app-accent-soft: #eef2ff;
+  --app-accent: #0b719e;
+  --app-accent-hover: #0a5d83;
+  --app-accent-soft: #eef7fb;
   --app-radius: 12px;
   --app-radius-lg: 16px;
   --app-shadow: 0 1px 3px rgba(0,0,0,0.06);
   --app-shadow-lg: 0 10px 40px -10px rgba(0,0,0,0.12);
   --app-rail-w: 64px;
-  --app-sidebar-w: 260px;
+  --app-sidebar-w: 16rem;
   --app-bar-h: 56px;
   --app-bottom-h: 64px;
 }
@@ -32,8 +31,8 @@
   --app-border: #334155;
   --app-text: #f1f5f9;
   --app-text-muted: #94a3b8;
-  --app-accent: #818cf8;
-  --app-accent-hover: #a5b4fc;
+  --app-accent: #41a3cc;
+  --app-accent-hover: #7fc1de;
   --app-accent-soft: rgba(129, 140, 248, 0.15);
   --app-shadow: 0 1px 3px rgba(0,0,0,0.2);
   --app-shadow-lg: 0 10px 40px -10px rgba(0,0,0,0.4);
@@ -41,7 +40,7 @@
 
 /* Base – mobil yatay kaymayı önle */
 .app-shell {
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: 'Onest Variable', system-ui, sans-serif;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--app-bg);
@@ -149,7 +148,7 @@
     width: var(--app-rail-w);
     background: var(--app-surface);
     border-right: 1px solid var(--app-border);
-    box-shadow: 2px 0 12px rgba(79, 70, 229, 0.06);
+    box-shadow: 2px 0 12px rgba(21, 135, 182, 0.06);
     z-index: 40;
     padding: 0.5rem 0;
     gap: 2px;

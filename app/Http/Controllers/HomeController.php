@@ -31,14 +31,14 @@ class HomeController extends Controller
             'firma_count' => Company::whereNotNull('approved_at')->count(),
             'defter_count' => YukIlani::where('status', 'active')->count(),
         ];
-        $sonIhaleler = Ihale::where('status', 'published')->withCount('teklifler')->latest()->take(6)->get();
+        $sonIhaleler = Ihale::where('status', 'published')->withCount('teklifler')->latest()->take(10)->get();
         $firmalar = Company::whereNotNull('approved_at')->whereNull('blocked_at')->with('user')
             ->inRandomOrder()
             ->take(6)
             ->get();
         $firmalarHaritada = Company::visibleOnMap()->get(['id', 'slug', 'name', 'city', 'live_latitude', 'live_longitude', 'live_location_updated_at']);
         $defterIlanlari = YukIlani::with('company')->where('status', 'active')->latest()->take(20)->get();
-        $sonBlog = BlogPost::whereNotNull('published_at')->orderByDesc('published_at')->take(3)->get();
+        $sonBlog = BlogPost::published()->with('category')->orderByDesc('published_at')->take(3)->get();
         $sonIhale = Ihale::where('status', 'published')->latest()->first();
         $sonDefterKaydi = YukIlani::where('status', 'active')->latest()->first();
         $musteriVideolari = Review::whereNotNull('video_path')->with(['user', 'company'])->latest()->take(8)->get();

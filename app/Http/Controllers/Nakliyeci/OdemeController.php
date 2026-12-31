@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Nakliyeci;
 
 use App\Http\Controllers\Controller;
+use App\Models\PaymentRequest;
 use App\Services\IyzicoPaymentService;
 use Illuminate\Http\Request;
 
@@ -72,17 +73,33 @@ class OdemeController extends Controller
         ]);
     }
 
-    /** iyzico callback: token ile sonucu al, kaydet, yönlendir. */
+    /**
+     * iyzico callback. Başka siteden POST geldiği için oturum çerezi taşınmaz; bu yüzden giriş istemez.
+     * Güvenlik: sonuç tarayıcıdan değil, token ile doğrudan iyzico'dan sorulur.
+     */
     public function callback(Request $request)
     {
-        $token = $request->input('token') ?? $request->query('token');
-        if (! $token) {
-            return redirect()->route('nakliyeci.dashboard')->with('error', 'Ödeme sonucu alınamadı.');
+        $token = $request->input('token');
+        $result = is_string($token) && $token !== '' && strlen($token) <= 255
+            ? IyzicoPaymentService::retrieveAndComplete($token)
+            : ['success' => false];
+
+        return redirect()->route('nakliyeci.odeme.sonuc', array_filter([
+            'odeme' => $result['payment_request']->conversation_id ?? null,
+        ]));
+    }
+
+    /** Ödeme sonucu: durum veritabanından okunur, yalnızca firmanın kendi ödemesi gösterilir. */
+    public function sonuc(Request $request)
+    {
+        $payment = $request->user()->company
+            ? PaymentRequest::where('company_id', $request->user()->company->id)->where('conversation_id', (string) $request->query('odeme'))->first()
+            : null;
+        if ($payment?->status === PaymentRequest::STATUS_COMPLETED) {
+            return redirect()->route($payment->type === PaymentRequest::TYPE_BORC ? 'nakliyeci.borc.index' : 'nakliyeci.paketler.index')
+                ->with('success', 'Ödemeniz alındı. Teşekkür ederiz.');
         }
-        $result = IyzicoPaymentService::retrieveAndComplete($token);
-        if ($result['success']) {
-            return redirect($result['redirect_url'])->with('success', 'Ödemeniz alındı. Teşekkür ederiz.');
-        }
-        return redirect()->route('nakliyeci.dashboard')->with('error', $result['error'] ?? 'Ödeme işlemi başarısız.');
+
+        return redirect()->route('nakliyeci.dashboard')->with('error', 'Ödeme tamamlanamadı. Kartınızdan çekim yapıldıysa lütfen bizimle iletişime geçin.');
     }
 }

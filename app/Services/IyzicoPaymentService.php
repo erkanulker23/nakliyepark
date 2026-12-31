@@ -164,7 +164,9 @@ class IyzicoPaymentService
             }
             return ['success' => false, 'error' => $result->getErrorMessage() ?? 'Ödeme başlatılamadı.'];
         } catch (\Throwable $e) {
-            return ['success' => false, 'error' => $e->getMessage()];
+            \Illuminate\Support\Facades\Log::error('iyzico hatası', ['error' => $e->getMessage()]);
+
+            return ['success' => false, 'error' => 'Ödeme servisine ulaşılamadı. Lütfen tekrar deneyin.'];
         }
     }
 
@@ -182,7 +184,7 @@ class IyzicoPaymentService
         try {
             $result = CheckoutForm::retrieve($request, $options);
             $conversationId = $result->getConversationId();
-            $paymentRequest = PaymentRequest::where('conversation_id', $conversationId)->first();
+            $paymentRequest = $conversationId ? PaymentRequest::where('conversation_id', $conversationId)->first() : null;
 
             if (! $paymentRequest) {
                 return ['success' => false, 'error' => 'Ödeme kaydı bulunamadı.'];
@@ -200,18 +202,24 @@ class IyzicoPaymentService
 
             if ($result->getPaymentStatus() !== 'SUCCESS') {
                 $paymentRequest->update(['status' => PaymentRequest::STATUS_FAILED]);
-                return ['success' => false, 'error' => $result->getErrorMessage() ?? 'Ödeme başarısız.'];
+                return ['success' => false, 'payment_request' => $paymentRequest, 'error' => $result->getErrorMessage() ?? 'Ödeme başarısız.'];
             }
 
             $company = $paymentRequest->company;
             $paidPrice = (float) $result->getPaidPrice();
 
-            if ($paymentRequest->type === PaymentRequest::TYPE_BORC && $paidPrice < (float) $paymentRequest->amount) {
+            // Hem borç hem paket ödemesinde tutar ve para birimi beklenenle uyuşmalı
+            if ($paidPrice + 0.001 < (float) $paymentRequest->amount || ($result->getCurrency() ?? 'TRY') !== 'TRY') {
                 $paymentRequest->update(['status' => PaymentRequest::STATUS_FAILED]);
                 return ['success' => false, 'error' => 'Ödeme tutarı yetersiz.'];
             }
 
             \DB::transaction(function () use ($paymentRequest, $company, $paidPrice, $result, $conversationId, $token) {
+                // Aynı callback iki kez gelirse ödeme iki kez işlenmesin
+                $locked = PaymentRequest::whereKey($paymentRequest->id)->lockForUpdate()->first();
+                if ($locked->status === PaymentRequest::STATUS_COMPLETED) {
+                    return;
+                }
                 if ($paymentRequest->type === PaymentRequest::TYPE_BORC) {
                     CompanyCommissionPayment::create([
                         'company_id' => $company->id,
@@ -242,7 +250,9 @@ class IyzicoPaymentService
                     : route('nakliyeci.paketler.index'),
             ];
         } catch (\Throwable $e) {
-            return ['success' => false, 'error' => $e->getMessage()];
+            \Illuminate\Support\Facades\Log::error('iyzico hatası', ['error' => $e->getMessage()]);
+
+            return ['success' => false, 'error' => 'Ödeme servisine ulaşılamadı. Lütfen tekrar deneyin.'];
         }
     }
 
@@ -378,7 +388,9 @@ class IyzicoPaymentService
         } catch (\Throwable $e) {
             $paymentRequest->update(['status' => PaymentRequest::STATUS_FAILED]);
 
-            return ['success' => false, 'error' => $e->getMessage()];
+            \Illuminate\Support\Facades\Log::error('iyzico hatası', ['error' => $e->getMessage()]);
+
+            return ['success' => false, 'error' => 'Ödeme servisine ulaşılamadı. Lütfen tekrar deneyin.'];
         }
     }
 }

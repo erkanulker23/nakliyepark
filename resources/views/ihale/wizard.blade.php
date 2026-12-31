@@ -4,34 +4,34 @@
 @section('meta_description', 'Nakliye ihalesi oluşturun: Evden eve nakliyat veya yük taşıma seçin, rota ve hacim girin. Ücretsiz, üye olmadan teklif alın.')
 
 @section('content')
-<div class="page-container py-6 sm:py-10 max-w-xl mx-auto">
-    <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xl shadow-zinc-200/40 dark:shadow-none dark:ring-1 dark:ring-zinc-800">
-        {{-- Decorative gradient --}}
-        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent pointer-events-none" aria-hidden="true"></div>
-
-        {{-- Wizard header --}}
-        <div class="relative flex items-center justify-between px-4 sm:px-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
-            <button type="button" id="wizard-back" class="flex items-center justify-center w-10 h-10 rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors" aria-label="Geri">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+<div class="np-wiz">
+    <aside class="np-wiz__side" aria-label="İhale özeti">
+        <div class="np-wiz__stick px-4 sm:px-8 lg:px-12 py-10 lg:py-14">
+            @include('partials.turkey-map', ['mode' => 'wizard', 'routes' => []])
+            <p class="np-map-label mt-3 min-h-7 text-emerald-200" aria-live="polite" data-default="Şehirleri seçtikçe rotanız burada çizilir.">Şehirleri seçtikçe rotanız burada çizilir.</p>
+            <div class="mt-8 pt-8 border-t border-emerald-800">
+                <h2 class="text-2xl font-semibold tracking-tight">İhaleniz</h2>
+                <dl class="np-sum mt-5" id="wizard-summary">
+                    @foreach(['hizmet' => 'Hizmet', 'nereden' => 'Nereden', 'nereye' => 'Nereye', 'buyukluk' => 'Büyüklük', 'tarih' => 'Tarih'] as $k => $v)
+                        <div data-sum="{{ $k }}" @if($k === 'buyukluk') hidden @endif><dt>{{ $v }}</dt><dd>Seçilmedi</dd></div>
+                    @endforeach
+                </dl>
+            </div>
+            <p class="mt-8 text-emerald-100 leading-relaxed">İhale açmak ücretsizdir. Telefonunuz ve açık adresiniz yalnızca teklifini kabul ettiğiniz firmaya gösterilir.</p>
+        </div>
+    </aside>
+    <div class="px-4 sm:px-8 lg:px-16 xl:px-24 py-8 sm:py-12 w-full max-w-4xl lg:ml-auto lg:mr-auto">
+        <div class="flex items-center gap-4">
+            <button type="button" id="wizard-back" hidden class="[&:not([hidden])]:flex items-center justify-center w-12 h-12 -ml-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" aria-label="Önceki adım">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
-            <div class="flex flex-col items-center gap-0.5">
-                <span class="text-[11px] uppercase tracking-wider font-medium text-emerald-600 dark:text-emerald-400" id="step-badge">Adım 1</span>
-                <h2 class="font-semibold text-zinc-900 dark:text-white text-lg" id="wizard-title">İhale Başlat</h2>
-            </div>
-            <a href="{{ route('home') }}" class="flex items-center justify-center w-10 h-10 rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors" aria-label="Kapat">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </a>
+            <div class="flex-1 h-2.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden"><div id="progress-fill" class="h-full rounded-full transition-all duration-500 bg-emerald-600" style="width: 12%"></div></div>
+            <span class="tabular-nums whitespace-nowrap text-zinc-600 dark:text-zinc-400" id="step-badge">Adım 1</span>
         </div>
+        <h1 class="sr-only" id="wizard-title">İhale başlat</h1>
+        <p class="sr-only" id="progress-hint" aria-live="polite"></p>
 
-        {{-- Progress bar --}}
-        <div class="relative px-4 sm:px-6 pt-4 pb-1">
-            <div class="h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                <div id="progress-fill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-400 ease-out" style="width: 12%"></div>
-            </div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2" id="progress-hint">Almak istediğiniz hizmeti seçin</p>
-        </div>
-
-        <form id="wizard-form" action="{{ route('ihale.store') }}" method="POST" enctype="multipart/form-data" class="relative px-4 sm:px-6 pb-6">
+        <form id="wizard-form" action="{{ route('ihale.store') }}" method="POST" enctype="multipart/form-data" class="relative mt-10">
             @csrf
             {{-- Honeypot: botlar doldurur, gerçek kullanıcılar görmez --}}
             <div class="absolute -left-[9999px] opacity-0 h-0 overflow-hidden" aria-hidden="true">
@@ -72,43 +72,21 @@
 
             {{-- Adım 1: Almak istediğiniz hizmet --}}
             <div data-step-key="service_select" class="step-panel">
-                <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3">Almak istediğiniz hizmet</h3>
-                <div class="space-y-2">
-                    <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-all duration-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:border-emerald-500 dark:has-[:checked]:bg-emerald-900/20 has-[:checked]:shadow-sm">
-                        <input type="radio" name="service_type_radio" value="evden_eve_nakliyat" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                        <span class="font-medium text-zinc-800 dark:text-zinc-100">Evden eve nakliyat</span>
-                    </label>
-                    <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-all duration-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:border-emerald-500 dark:has-[:checked]:bg-emerald-900/20 has-[:checked]:shadow-sm">
-                        <input type="radio" name="service_type_radio" value="sehirlerarasi_nakliyat" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                        <span class="font-medium text-zinc-800 dark:text-zinc-100">Şehirlerarası nakliyat</span>
-                    </label>
-                    <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-all duration-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:border-emerald-500 dark:has-[:checked]:bg-emerald-900/20 has-[:checked]:shadow-sm">
-                        <input type="radio" name="service_type_radio" value="parca_esya_tasimaciligi" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                        <span class="font-medium text-zinc-800 dark:text-zinc-100">Parça eşya taşımacılığı</span>
-                    </label>
-                    <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-all duration-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:border-emerald-500 dark:has-[:checked]:bg-emerald-900/20 has-[:checked]:shadow-sm">
-                        <input type="radio" name="service_type_radio" value="esya_depolama" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                        <span class="font-medium text-zinc-800 dark:text-zinc-100">Eşya depolama</span>
-                    </label>
-                    <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-all duration-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:border-emerald-500 dark:has-[:checked]:bg-emerald-900/20 has-[:checked]:shadow-sm">
-                        <input type="radio" name="service_type_radio" value="ofis_tasima" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                        <span class="font-medium text-zinc-800 dark:text-zinc-100">Ofis taşıma</span>
-                    </label>
-                    <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-all duration-200 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:border-emerald-500 dark:has-[:checked]:bg-emerald-900/20 has-[:checked]:shadow-sm">
-                        <input type="radio" name="service_type_radio" value="uluslararasi_nakliyat" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                        <span class="font-medium text-zinc-800 dark:text-zinc-100">Uluslararası nakliyat</span>
-                    </label>
+                <h3>Ne taşınacak?</h3>
+                <p class="text-zinc-600 dark:text-zinc-400">Hizmeti seçin, sonraki soruları ona göre soralım.</p>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    @foreach([['evden_eve_nakliyat', 'Evden eve nakliyat', 'home'], ['sehirlerarasi_nakliyat', 'Şehirler arası nakliyat', 'truck'], ['parca_esya_tasimaciligi', 'Parça eşya', 'sofa'], ['ofis_tasima', 'Ofis taşıma', 'office'], ['esya_depolama', 'Eşya depolama', 'storage'], ['uluslararasi_nakliyat', 'Uluslararası nakliyat', 'globe']] as [$k, $v, $art])
+                        <label class="np-choice"><input type="radio" name="service_type_radio" value="{{ $k }}"><span>{{ $v }}</span>@include('partials.art', ['name' => $art, 'class' => 'w-14 shrink-0'])</label>
+                    @endforeach
                 </div>
             </div>
 
             {{-- Adım: Kaç odalı (sadece evden eve) --}}
             <div data-step-key="room_type" class="step-panel hidden">
                 <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3">Kaç odalı ev eşyası taşınacak?</h3>
-                <div class="space-y-2">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     @foreach(['1+1', '2+1', '3+1', '4+1', '5+1', 'Daha büyük', 'Sadece birkaç eşya taşınacak'] as $opt)
-                        <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 transition-all has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:bg-emerald-900/20">
-                            <input type="radio" name="room_type" value="{{ $opt }}" class="w-5 h-5 text-emerald-500 accent-emerald-500">
-                            <span class="font-medium text-zinc-800 dark:text-zinc-100">{{ $opt }}</span>
+                        <label class="np-choice np-choice--sm"><input type="radio" name="room_type" value="{{ $opt }}"><span>{{ $opt }}</span>
                         </label>
                     @endforeach
                 </div>
@@ -116,36 +94,36 @@
 
             {{-- Adım: Nereden (İl, İlçe, Mahalle API'den veya uluslararası ülke/şehir) --}}
             <div data-step-key="from" class="step-panel hidden">
-                <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3" id="from_title">Nereden taşınıyorsun (eski ev nerede)?</h3>
+                <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3" id="from_title">Nereden taşınıyorsunuz?</h3>
                 <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-3" id="from_hint">İl, ilçe ve mahalle seçin.</p>
-                <div id="from_turkey_wrap" class="space-y-3">
+                <div id="from_turkey_wrap" class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">İl *</label>
+                        <label class="block font-medium mb-1.5">İl *</label>
                         <select name="from_province_id" id="from_province_id" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                             <option value="">İl seçin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">İlçe *</label>
+                        <label class="block font-medium mb-1.5">İlçe *</label>
                         <select name="from_district_id" id="from_district_id" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                             <option value="">Önce il seçin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mahalle (opsiyonel)</label>
+                        <label class="block font-medium mb-1.5">Mahalle (opsiyonel)</label>
                         <select name="from_neighborhood_id" id="from_neighborhood_id" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                             <option value="">Önce ilçe seçin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Sokak / adres detayı (opsiyonel)</label>
+                        <label class="block font-medium mb-1.5">Sokak / adres detayı (opsiyonel)</label>
                         <input type="text" id="from_address_turkey" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Sokak, bina no vb.">
                     </div>
                     {{-- Alınacağı yer: kat ve asansör (evden eve / şehirler arası) --}}
-                    <div id="from_floor_elevator_wrap" class="hidden space-y-3 pt-3 mt-3 border-t border-zinc-200 dark:border-zinc-700">
-                        <p class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Alınacağı yer (eşyanın alınacağı adres)</p>
+                    <div id="from_floor_elevator_wrap" class="hidden sm:col-span-2 grid sm:grid-cols-2 gap-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                        <p class="sm:col-span-2 font-medium">Bina bilgisi</p>
                         <div>
-                            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Kat durumu *</label>
+                            <label class="block font-medium mb-1.5">Kat durumu *</label>
                             <select name="from_floor" id="from_floor" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                                 <option value="">Seçin</option>
                                 <option value="zemin">Zemin</option>
@@ -158,7 +136,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Asansör durumu *</label>
+                            <label class="block font-medium mb-1.5">Asansör durumu *</label>
                             <select name="from_elevator" id="from_elevator" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                                 <option value="">Seçin</option>
                                 <option value="var">Var</option>
@@ -169,11 +147,11 @@
                 </div>
                 <div id="from_international_wrap" class="hidden space-y-3">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Çıkış yeri (ülke ve şehir) *</label>
+                        <label class="block font-medium mb-1.5">Çıkış yeri (ülke ve şehir) *</label>
                         <input type="text" id="from_city_international" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Örn. Almanya, Berlin" maxlength="150" autocomplete="off">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Adres detayı (opsiyonel)</label>
+                        <label class="block font-medium mb-1.5">Adres detayı (opsiyonel)</label>
                         <input type="text" id="from_address_international" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Sokak, bina no vb.">
                     </div>
                 </div>
@@ -185,36 +163,36 @@
 
             {{-- Adım: Nereye (İl, İlçe, Mahalle API'den veya uluslararası ülke/şehir) --}}
             <div data-step-key="to" class="step-panel hidden">
-                <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3" id="to_title">Nereye taşınıyorsun (yeni ev nerede)?</h3>
+                <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3" id="to_title">Nereye taşınıyorsunuz?</h3>
                 <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-3" id="to_hint">İl, ilçe ve mahalle seçin.</p>
-                <div id="to_turkey_wrap" class="space-y-3">
+                <div id="to_turkey_wrap" class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">İl *</label>
+                        <label class="block font-medium mb-1.5">İl *</label>
                         <select name="to_province_id" id="to_province_id" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                             <option value="">İl seçin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">İlçe *</label>
+                        <label class="block font-medium mb-1.5">İlçe *</label>
                         <select name="to_district_id" id="to_district_id" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                             <option value="">Önce il seçin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mahalle (opsiyonel)</label>
+                        <label class="block font-medium mb-1.5">Mahalle (opsiyonel)</label>
                         <select name="to_neighborhood_id" id="to_neighborhood_id" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                             <option value="">Önce ilçe seçin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Sokak / adres detayı (opsiyonel)</label>
+                        <label class="block font-medium mb-1.5">Sokak / adres detayı (opsiyonel)</label>
                         <input type="text" id="to_address_turkey" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Sokak, bina no vb.">
                     </div>
                     {{-- Gideceği yer: kat ve asansör (evden eve / şehirler arası) --}}
-                    <div id="to_floor_elevator_wrap" class="hidden space-y-3 pt-3 mt-3 border-t border-zinc-200 dark:border-zinc-700">
-                        <p class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Gideceği yer (eşyanın gideceği adres)</p>
+                    <div id="to_floor_elevator_wrap" class="hidden sm:col-span-2 grid sm:grid-cols-2 gap-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                        <p class="sm:col-span-2 font-medium">Bina bilgisi</p>
                         <div>
-                            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Kat durumu *</label>
+                            <label class="block font-medium mb-1.5">Kat durumu *</label>
                             <select name="to_floor" id="to_floor" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                                 <option value="">Seçin</option>
                                 <option value="zemin">Zemin</option>
@@ -227,7 +205,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Asansör durumu *</label>
+                            <label class="block font-medium mb-1.5">Asansör durumu *</label>
                             <select name="to_elevator" id="to_elevator" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl">
                                 <option value="">Seçin</option>
                                 <option value="var">Var</option>
@@ -238,11 +216,11 @@
                 </div>
                 <div id="to_international_wrap" class="hidden space-y-3">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Varış yeri (ülke ve şehir) *</label>
+                        <label class="block font-medium mb-1.5">Varış yeri (ülke ve şehir) *</label>
                         <input type="text" id="to_city_international" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Örn. Türkiye, İstanbul" maxlength="150" autocomplete="off">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Adres detayı (opsiyonel)</label>
+                        <label class="block font-medium mb-1.5">Adres detayı (opsiyonel)</label>
                         <input type="text" id="to_address_international" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Sokak, bina no vb.">
                     </div>
                 </div>
@@ -256,7 +234,7 @@
             <div data-step-key="ev_esya" class="step-panel hidden">
                 <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3">Evinizde neler var?</h3>
                 <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">Taşınacak eşyaları oda oda kısaca yazın. Nakliyeci buna göre teklif verecek.</p>
-                <div class="space-y-3">
+                <div class="grid sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-1">Salonda neler var?</label>
                         <textarea name="ev_salon" rows="2" class="input-touch w-full border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl" placeholder="Örn: Koltuk takımı, TV ünitesi, kitaplık..."></textarea>
@@ -317,14 +295,10 @@
                 <h3 class="text-base font-semibold text-zinc-900 dark:text-white mb-3">Ne zaman?</h3>
                 <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">Taşınma tarihiniz belli mi yoksa önce fiyat mı karşılaştıracaksınız?</p>
                 <div class="space-y-4">
-                    <div class="space-y-2">
-                        <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 transition-all has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:bg-emerald-900/20">
-                            <input type="radio" name="date_preference" value="tarih_araligi" class="w-5 h-5 text-emerald-500 accent-emerald-500" id="date_pref_range">
-                            <span class="font-medium text-zinc-800 dark:text-zinc-100">Tarih aralığım belli</span>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <label class="np-choice np-choice--sm"><input type="radio" name="date_preference" value="tarih_araligi" id="date_pref_range"><span>Tarih aralığım belli</span>
                         </label>
-                        <label class="flex items-center gap-4 min-h-[52px] px-4 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-emerald-400/80 transition-all has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/80 dark:has-[:checked]:bg-emerald-900/20">
-                            <input type="radio" name="date_preference" value="fiyat_bakiyorum" class="w-5 h-5 text-emerald-500 accent-emerald-500" id="date_pref_fiyat">
-                            <span class="font-medium text-zinc-800 dark:text-zinc-100">Fiyat bakıyorum, tarih henüz belli değil</span>
+                        <label class="np-choice np-choice--sm"><input type="radio" name="date_preference" value="fiyat_bakiyorum" id="date_pref_fiyat"><span>Fiyat bakıyorum, tarih henüz belli değil</span>
                         </label>
                     </div>
                     <div id="date-range-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
@@ -422,10 +396,11 @@
                 </div>
             </div>
 
-            <div class="flex gap-3 mt-6 pt-5 border-t border-zinc-100 dark:border-zinc-800">
-                <button type="button" id="btn-prev" class="btn-touch flex-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 rounded-xl hidden">Geri</button>
-                <button type="button" id="btn-next" class="btn-touch flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-medium shadow-sm hover:shadow-md transition-shadow">Devam</button>
-                <button type="submit" id="btn-submit" class="btn-touch flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-medium shadow-sm hover:shadow-md transition-shadow hidden">Talebi gönder</button>
+            <p class="np-wizerr" id="wizard-error" role="alert"></p>
+            <div class="flex gap-3 mt-10">
+                <button type="button" id="btn-prev" class="btn-secondary min-h-[64px] px-7 text-base hidden">Geri</button>
+                <button type="button" id="btn-next" class="np-herobtn flex-1 !m-0">Devam et</button>
+                <button type="submit" id="btn-submit" class="np-herobtn flex-1 !m-0 hidden">İhaleyi yayına gönder</button>
             </div>
         </form>
     </div>
@@ -435,6 +410,7 @@
 @if(config('services.turnstile.site_key'))
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 @endif
+@php $eskiCevaplar = (object) array_filter(\Illuminate\Support\Arr::except(session()->getOldInput(), ['_token', 'photos', 'cf-turnstile-response', 'kvkk_consent']), fn ($v) => is_scalar($v) && $v !== ''); @endphp
 <script>
 (function() {
     const form = document.getElementById('wizard-form');
@@ -453,17 +429,46 @@
         ofis_tasima: ['from', 'to', 'description_items', 'date', 'photos', 'contact'],
         uluslararasi_nakliyat: ['from', 'to', 'description_items', 'date', 'photos', 'contact']
     };
-    const FROM_TITLES = { evden_eve_nakliyat: 'Nereden taşınıyorsun (eski ev nerede)?', sehirlerarasi_nakliyat: 'Nereden taşınıyorsun?', parca_esya_tasimaciligi: 'Eşyalar nereden alınacak?', esya_depolama: 'Eşyaların depolanacağı il ve ilçe nerede?', ofis_tasima: 'Mevcut ofis adresi nerede?', uluslararasi_nakliyat: 'Çıkış yeri (ülke ve şehir)' };
-    const TO_TITLES = { evden_eve_nakliyat: 'Nereye taşınıyorsun (yeni ev nerede)?', sehirlerarasi_nakliyat: 'Nereye taşınıyorsun?', parca_esya_tasimaciligi: 'Eşyalar nereye gidecek?', ofis_tasima: 'Yeni ofis adresi nerede?', uluslararasi_nakliyat: 'Varış yeri (ülke ve şehir)' };
+    const FROM_TITLES = { evden_eve_nakliyat: 'Nereden taşınıyorsunuz?', sehirlerarasi_nakliyat: 'Nereden taşınıyorsunuz?', parca_esya_tasimaciligi: 'Eşyalar nereden alınacak?', esya_depolama: 'Eşyaların depolanacağı il ve ilçe nerede?', ofis_tasima: 'Mevcut ofis adresi nerede?', uluslararasi_nakliyat: 'Çıkış yeri (ülke ve şehir)' };
+    const TO_TITLES = { evden_eve_nakliyat: 'Nereye taşınıyorsunuz?', sehirlerarasi_nakliyat: 'Nereye taşınıyorsunuz?', parca_esya_tasimaciligi: 'Eşyalar nereye gidecek?', ofis_tasima: 'Yeni ofis adresi nerede?', uluslararasi_nakliyat: 'Varış yeri (ülke ve şehir)' };
     const FROM_HINTS = { evden_eve_nakliyat: 'İl, ilçe ve mahalle seçin.', sehirlerarasi_nakliyat: 'İl, ilçe ve mahalle seçin.', parca_esya_tasimaciligi: 'İl, ilçe ve mahalle seçin.', esya_depolama: 'Eşyanın depolanmasını istediğiniz il ve ilçeyi seçin.', ofis_tasima: 'İl, ilçe ve mahalle seçin.', uluslararasi_nakliyat: 'Taşımanın başlayacağı ülke ve şehri yazın.' };
     const TO_HINTS = { evden_eve_nakliyat: 'İl, ilçe ve mahalle seçin.', sehirlerarasi_nakliyat: 'İl, ilçe ve mahalle seçin.', parca_esya_tasimaciligi: 'İl, ilçe ve mahalle seçin.', ofis_tasima: 'İl, ilçe ve mahalle seçin.', uluslararasi_nakliyat: 'Taşımanın varacağı ülke ve şehri yazın.' };
     const DESCRIPTION_ITEMS_CONFIG = { parca_esya_tasimaciligi: { title: 'Taşınacak eşyalar', hint: 'Taşınacak eşyaları kısaca listeleyin.', placeholder: 'Örn: Koltuk, kitaplık, 3 koli...' }, esya_depolama: { title: 'Depolanacak eşyalar', hint: 'Depolamak istediğiniz eşyaları kısaca yazın.', placeholder: 'Örn: Mobilya, koli, beyaz eşya...' }, ofis_tasima: { title: 'Ofis büyüklüğü ve taşınacaklar', hint: 'Ofis metrekaresi, oda sayısı, masa/dolap sayısı ve özel eşyaları (sunucu, arşiv, bitki vb.) detaylı yazın.', placeholder: 'Örn: 120 m², 3 oda, 25 masa, 8 dolap, sunucu odası, arşiv, 15 koli...' }, uluslararasi_nakliyat: { title: 'Taşınacaklar ve notlar', hint: 'Taşınacak eşyaları ve gümrük / özel taleplerinizi yazın.', placeholder: 'Örn: Ev eşyası, 40 m³; gümrük işlemleri gerekebilir...' } };
 
     let step = 1;
+    const errorBox = document.getElementById('wizard-error');
+    function wizardError(text) { errorBox.textContent = text; errorBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    function updateSummary() {
+        const val = (id) => (document.getElementById(id) || {}).value || '';
+        const put = (key, text) => { const row = document.querySelector('[data-sum="' + key + '"]'); if (row) { row.querySelector('dd').textContent = text || 'Seçilmedi'; } };
+        const picked = form.querySelector('input[name="service_type_radio"]:checked');
+        const service = picked ? picked.value : '';
+        const abroad = service === 'uluslararasi_nakliyat';
+        const place = (d) => abroad ? val(d + '_city_international').trim() : [val(d + '_district'), val(d + '_city')].filter(Boolean).join(', ');
+        const room = form.querySelector('input[name="room_type"]:checked');
+        const pref = form.querySelector('input[name="date_preference"]:checked');
+        const day = (v) => v ? new Date(v + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '';
+        put('hizmet', picked ? picked.closest('label').querySelector('span').textContent : '');
+        put('nereden', place('from'));
+        put('nereye', place('to'));
+        put('buyukluk', room ? room.value : '');
+        put('tarih', pref && pref.value === 'fiyat_bakiyorum' ? 'Henüz belli değil' : [day(val('move_date')), day(val('move_date_end'))].filter(Boolean).join(' – '));
+        document.querySelector('[data-sum="nereye"]').hidden = service === 'esya_depolama';
+        document.querySelector('[data-sum="buyukluk"]').hidden = service !== 'evden_eve_nakliyat';
+        const route = abroad ? '|' : val('from_city') + '|' + (service === 'esya_depolama' ? '' : val('to_city'));
+        if (route !== form.dataset.route) {
+            form.dataset.route = route;
+            if (route !== '|') document.dispatchEvent(new CustomEvent('np-route', { detail: { from: route.split('|')[0], to: route.split('|')[1] } }));
+        }
+    }
+    form.addEventListener('input', () => { errorBox.textContent = ''; setTimeout(updateSummary, 0); });
+    form.addEventListener('change', () => { errorBox.textContent = ''; setTimeout(updateSummary, 0); });
     let totalSteps = 1 + 7;
     const apiBase = '{{ url("/api/turkey") }}';
-    const wizardOpenContactOnLoad = {{ (session("wizard_open_contact") || $errors->has("guest_contact_name") || $errors->has("guest_contact_email") || $errors->has("guest_contact_phone") || $errors->has("kvkk_consent")) ? "true" : "false" }};
+    const wizardOpenContactOnLoad = {{ (session()->hasOldInput() || session("wizard_open_contact") || $errors->has("guest_contact_name") || $errors->has("guest_contact_email") || $errors->has("guest_contact_phone") || $errors->has("kvkk_consent")) ? "true" : "false" }};
     const oldServiceType = @json(old('service_type', 'evden_eve_nakliyat'));
+    // Gönderimde hata olursa verilen cevaplar geri yüklenir
+    const oldInput = @json($eskiCevaplar);
     let fromDistricts = [];
     let toDistricts = [];
 
@@ -483,6 +488,14 @@
                     fromSel.appendChild(new Option(p.name, p.id));
                     toSel.appendChild(new Option(p.name, p.id));
                 });
+                restorePlaces();
+                // Ana sayfa formundan gelen iller önceden seçilir
+                const q = new URLSearchParams(location.search);
+                [['nereden', fromSel], ['nereye', toSel]].forEach(([k, sel]) => {
+                    const want = (q.get(k) || '').toLocaleLowerCase('tr');
+                    const opt = want && [...sel.options].find(o => o.text.toLocaleLowerCase('tr') === want);
+                    if (opt) { sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+                });
             }
         }).catch(function() {
             const fromSel = document.getElementById('from_province_id');
@@ -491,7 +504,34 @@
             if (toSel) toSel.innerHTML = '<option value="">İller yüklenemedi</option>';
         });
     }
-    function fillDistricts(provinceId, targetSelect, storeKey) {
+    function restoreSimple() {
+        Object.entries(oldInput).forEach(([name, value]) => {
+            [...form.elements].filter((el) => el.name === name && el.type !== 'file').forEach((el) => {
+                if (el.type === 'radio') el.checked = el.value === String(value);
+                else if (el.type !== 'checkbox') el.value = value;
+            });
+        });
+        [['from', 'from_city_international', 'from_address_international', 'from_address_turkey'], ['to', 'to_city_international', 'to_address_international', 'to_address_turkey']].forEach(([d, city, a1, a2]) => {
+            if (oldInput.service_type === 'uluslararasi_nakliyat') document.getElementById(city).value = oldInput[d + '_city'] || '';
+            [a1, a2].forEach((id) => { document.getElementById(id).value = oldInput[d + '_address'] || ''; });
+        });
+        const pref = form.querySelector('input[name="date_preference"]:checked');
+        if (pref) pref.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function restorePlaces() {
+        ['from', 'to'].forEach((d) => {
+            const id = oldInput[d + '_province_id'];
+            if (!id) return;
+            document.getElementById(d + '_province_id').value = id;
+            fillDistricts(id, d + '_district_id', d, () => {
+                document.getElementById(d + '_district_id').value = oldInput[d + '_district_id'] || '';
+                fillNeighborhoods(d === 'from' ? fromDistricts : toDistricts, oldInput[d + '_district_id'], d + '_neighborhood_id');
+                document.getElementById(d + '_neighborhood_id').value = oldInput[d + '_neighborhood_id'] || '';
+                updateSummary();
+            });
+        });
+    }
+    function fillDistricts(provinceId, targetSelect, storeKey, done) {
         const sel = document.getElementById(targetSelect);
         sel.innerHTML = '<option value="">Yükleniyor...</option>';
         if (!provinceId) { sel.innerHTML = '<option value="">Önce il seçin</option>'; return; }
@@ -500,6 +540,7 @@
             if (storeKey === 'from') fromDistricts = res.data; else toDistricts = res.data;
             sel.innerHTML = '<option value="">İlçe seçin</option>';
             res.data.forEach(d => sel.appendChild(new Option(d.name, d.id)));
+            if (done) done();
         }).catch(() => { sel.innerHTML = '<option value="">Yüklenemedi</option>'; });
     }
     function fillNeighborhoods(districts, districtId, targetSelect) {
@@ -590,8 +631,10 @@
 
     function showStep(s) {
         step = s;
+        errorBox.textContent = '';
+        document.getElementById('wizard-back').hidden = s <= 1;
         totalSteps = getTotalSteps();
-        const displayTotal = Math.max(totalSteps, 2);
+        const displayTotal = getService() ? totalSteps : 8;
         const stepKey = getCurrentStepKey();
         form.querySelectorAll('.step-panel').forEach(el => { el.classList.toggle('hidden', el.dataset.stepKey !== stepKey); });
         progressFill.style.width = (step / displayTotal * 100) + '%';
@@ -604,7 +647,7 @@
             btnSubmit.classList.toggle('hidden', step !== totalSteps);
         }
         const stepBadge = document.getElementById('step-badge');
-        if (stepBadge) stepBadge.textContent = 'Adım ' + step + (totalSteps > 1 ? ' / ' + totalSteps : '');
+        if (stepBadge) stepBadge.textContent = totalSteps > 1 ? step + ' / ' + totalSteps : 'Adım ' + step;
         if (step === 1) progressHint.textContent = 'Almak istediğiniz hizmeti seçin';
         else if (step === totalSteps) progressHint.textContent = 'İletişim bilgileriniz';
         else progressHint.textContent = 'Adım ' + step + ' / ' + totalSteps;
@@ -667,55 +710,55 @@
     }
 
     function validateStep() {
-        if (step === 1) { if (!getService()) { alert('Lütfen bir hizmet seçin.'); return false; } syncServiceType(); return true; }
+        if (step === 1) { if (!getService()) { wizardError('Lütfen bir hizmet seçin.'); return false; } syncServiceType(); return true; }
         const stepKey = getCurrentStepKey();
         const service = getService();
-        if (stepKey === 'room_type' && !form.querySelector('input[name="room_type"]:checked')) { alert('Lütfen oda tipi seçin.'); return false; }
+        if (stepKey === 'room_type' && !form.querySelector('input[name="room_type"]:checked')) { wizardError('Lütfen oda tipi seçin.'); return false; }
         if (stepKey === 'from') {
             syncFromToValues();
-            if (service === 'uluslararasi_nakliyat') { if (!(document.getElementById('from_city_international') || {}).value.trim()) { alert('Lütfen çıkış yeri (ülke ve şehir) girin.'); return false; } }
+            if (service === 'uluslararasi_nakliyat') { if (!(document.getElementById('from_city_international') || {}).value.trim()) { wizardError('Lütfen çıkış yeri (ülke ve şehir) girin.'); return false; } }
             else {
                 var fromProv = document.getElementById('from_province_id');
                 var fromDist = document.getElementById('from_district_id');
-                if (!fromProv || !fromProv.value) { alert('Lütfen il seçin.'); return false; }
-                if (!fromDist || !fromDist.value) { alert('Lütfen ilçe seçin.'); return false; }
+                if (!fromProv || !fromProv.value) { wizardError('Lütfen il seçin.'); return false; }
+                if (!fromDist || !fromDist.value) { wizardError('Lütfen ilçe seçin.'); return false; }
                 var needFloorElevator = (service === 'evden_eve_nakliyat' || service === 'sehirlerarasi_nakliyat');
                 if (needFloorElevator) {
                     var fromFloor = document.getElementById('from_floor');
                     var fromElev = document.getElementById('from_elevator');
-                    if (!fromFloor || !fromFloor.value) { alert('Lütfen kat durumunu seçin.'); return false; }
-                    if (!fromElev || !fromElev.value) { alert('Lütfen asansör durumunu seçin.'); return false; }
+                    if (!fromFloor || !fromFloor.value) { wizardError('Lütfen kat durumunu seçin.'); return false; }
+                    if (!fromElev || !fromElev.value) { wizardError('Lütfen asansör durumunu seçin.'); return false; }
                 }
             }
         }
         if (stepKey === 'to') {
             syncFromToValues();
-            if (service === 'uluslararasi_nakliyat') { if (!(document.getElementById('to_city_international') || {}).value.trim()) { alert('Lütfen varış yeri (ülke ve şehir) girin.'); return false; } }
+            if (service === 'uluslararasi_nakliyat') { if (!(document.getElementById('to_city_international') || {}).value.trim()) { wizardError('Lütfen varış yeri (ülke ve şehir) girin.'); return false; } }
             else {
                 var toProv = document.getElementById('to_province_id');
                 var toDist = document.getElementById('to_district_id');
-                if (!toProv || !toProv.value) { alert('Lütfen il seçin.'); return false; }
-                if (!toDist || !toDist.value) { alert('Lütfen ilçe seçin.'); return false; }
+                if (!toProv || !toProv.value) { wizardError('Lütfen il seçin.'); return false; }
+                if (!toDist || !toDist.value) { wizardError('Lütfen ilçe seçin.'); return false; }
                 var needFloorElevatorTo = (service === 'evden_eve_nakliyat' || service === 'sehirlerarasi_nakliyat');
                 if (needFloorElevatorTo) {
                     var toFloor = document.getElementById('to_floor');
                     var toElev = document.getElementById('to_elevator');
-                    if (!toFloor || !toFloor.value) { alert('Lütfen kat durumunu seçin.'); return false; }
-                    if (!toElev || !toElev.value) { alert('Lütfen asansör durumunu seçin.'); return false; }
+                    if (!toFloor || !toFloor.value) { wizardError('Lütfen kat durumunu seçin.'); return false; }
+                    if (!toElev || !toElev.value) { wizardError('Lütfen asansör durumunu seçin.'); return false; }
                 }
             }
         }
-        if (stepKey === 'volume' && parseFloat(form.querySelector('#volume_m3').value) <= 0) { alert('En az bir oda için hacim ekleyin.'); return false; }
+        if (stepKey === 'volume' && parseFloat(form.querySelector('#volume_m3').value) <= 0) { wizardError('En az bir oda için hacim ekleyin.'); return false; }
         if (stepKey === 'ev_esya') { /* tüm alanlar opsiyonel */ }
         if (stepKey === 'contact') {
             const name = form.querySelector('input[name="guest_contact_name"]');
             const email = form.querySelector('input[name="guest_contact_email"]');
             const phone = form.querySelector('input[name="guest_contact_phone"]');
             const consent = form.querySelector('input[name="kvkk_consent"]');
-            if (!name || !name.value.trim()) { alert('Ad soyad zorunludur.'); return false; }
-            if (!email || !email.value.trim()) { alert('E-posta adresi zorunludur.'); return false; }
-            if (!isLoggedIn && phone && !phone.value.trim()) { alert('Telefon numarası zorunludur.'); return false; }
-            if (!consent || !consent.checked) { alert('Kişisel verilerin işlenmesi için açık rıza vermeniz gerekmektedir.'); return false; }
+            if (!name || !name.value.trim()) { wizardError('Ad soyad zorunludur.'); return false; }
+            if (!email || !email.value.trim()) { wizardError('E-posta adresi zorunludur.'); return false; }
+            if (!isLoggedIn && phone && !phone.value.trim()) { wizardError('Telefon numarası zorunludur.'); return false; }
+            if (!consent || !consent.checked) { wizardError('Kişisel verilerin işlenmesi için açık rıza vermeniz gerekmektedir.'); return false; }
         }
         return true;
     }
@@ -758,7 +801,7 @@
         [].slice.call(this.files, 0, 6).forEach(f => {
             const img = document.createElement('img');
             img.src = URL.createObjectURL(f);
-            img.className = 'w-16 h-16 object-cover rounded-lg';
+            img.className = 'w-24 h-24 object-cover rounded-2xl';
             preview.appendChild(img);
         });
     });
@@ -816,12 +859,19 @@
         }
     }
     showStep(1);
+    // Ana sayfadan seçilen hizmet hazır gelir ve ilk adım atlanır
+    const wanted = new URLSearchParams(location.search).get('hizmet');
+    const wantedRadio = wanted && [...form.querySelectorAll('input[name="service_type_radio"]')].find((r) => r.value === wanted);
+    if (wantedRadio) { wantedRadio.checked = true; syncServiceType(); updateSummary(); showStep(2); }
     if (wizardOpenContactOnLoad && oldServiceType) {
         var radio = form.querySelector('input[name="service_type_radio"][value="' + oldServiceType + '"]');
         if (radio) {
             radio.checked = true;
             syncServiceType();
+            updateSummary();
         }
+        restoreSimple();
+        updateSummary();
         showStep(getTotalSteps());
     }
 })();

@@ -31,17 +31,30 @@ class IhaleController extends Controller
         if ($teklif->ihale_id !== $ihale->id) {
             abort(404);
         }
-        if ($ihale->status === 'closed') {
-            return back()->with('error', 'Bu ihale zaten kapatılmış.');
-        }
-        if ($teklif->status === 'accepted') {
-            return back()->with('info', 'Bu teklif zaten kabul edilmiş.');
-        }
-        \DB::transaction(function () use ($ihale, $teklif) {
-            $ihale->teklifler()->where('id', '!=', $teklif->id)->update(['status' => 'rejected']);
-            $teklif->update(['status' => 'accepted', 'accepted_at' => now()]);
+        $error = \DB::transaction(function () use ($ihale, $teklif) {
+            // Satırları kilitle: iki teklif aynı anda kabul edilemesin
+            $lockedIhale = Ihale::whereKey($ihale->id)->lockForUpdate()->first();
+            $lockedTeklif = Teklif::whereKey($teklif->id)->lockForUpdate()->first();
+            if (! $lockedIhale || ! $lockedTeklif || $lockedIhale->status === 'closed') {
+                return 'Bu ihale zaten kapatılmış.';
+            }
+            if (! in_array($lockedIhale->status, ['published', 'draft'], true) || $lockedTeklif->status !== 'pending') {
+                return 'Bu teklif artık kabul edilemez.';
+            }
+            if (! $lockedTeklif->company || $lockedTeklif->company->isBlocked()) {
+                return 'Bu firma şu anda hizmet veremiyor. Lütfen başka bir teklif seçin.';
+            }
+            $now = now()->startOfSecond();
+            // rejected_at = accepted_at: kabul geri alınırsa yalnızca bu adımda reddedilenler geri açılır
+            $ihale->teklifler()->where('id', '!=', $teklif->id)->where('status', 'pending')->update(['status' => 'rejected', 'rejected_at' => $now]);
+            $teklif->update(['status' => 'accepted', 'accepted_at' => $now]);
             $ihale->update(['status' => 'closed']);
+
+            return null;
         });
+        if ($error) {
+            return back()->with('error', $error);
+        }
         \App\Models\AuditLog::log('teklif_accepted', Teklif::class, (int) $teklif->id, null, ['ihale_id' => $ihale->id, 'company_id' => $teklif->company_id]);
         if ($teklif->company && $teklif->company->user) {
             UserNotification::notify(
@@ -91,6 +104,7 @@ class IhaleController extends Controller
             return back()->with('error', 'Kabul geri alınamaz. Süre (' . Teklif::ACCEPT_UNDO_MINUTES . ' dakika) doldu.');
         }
         \DB::transaction(function () use ($ihale, $teklif) {
+            $ihale->teklifler()->where('id', '!=', $teklif->id)->where('status', 'rejected')->where('rejected_at', $teklif->accepted_at)->update(['status' => 'pending', 'rejected_at' => null]);
             $teklif->update(['status' => 'pending', 'accepted_at' => null]);
             $ihale->update(['status' => 'published']);
         });

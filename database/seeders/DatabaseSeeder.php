@@ -15,7 +15,8 @@ class DatabaseSeeder extends Seeder
         $this->call(RoomTemplateSeeder::class);
 
         // Süper admin: proje kurulumunda otomatik oluşturulur (.env: SUPER_ADMIN_PASSWORD)
-        $superAdminPassword = env('SUPER_ADMIN_PASSWORD', 'password');
+        // Şifre tanımlı değilse rastgele üretilir; "şifremi unuttum" ile belirlenir
+        $superAdminPassword = env('SUPER_ADMIN_PASSWORD') ?: \Illuminate\Support\Str::password(32);
         User::firstOrCreate(
             ['email' => 'erkanulker0@gmail.com'],
             [
@@ -26,6 +27,13 @@ class DatabaseSeeder extends Seeder
             ]
         );
         User::where('email', 'erkanulker0@gmail.com')->update(['role' => 'admin']);
+
+        // Demo hesapları ve verileri canlıya asla yüklenmez
+        if (app()->environment('production')) {
+            $this->call(FaqSeeder::class);
+
+            return;
+        }
 
         if (User::where('email', 'admin@nakliyepark.test')->doesntExist()) {
             User::factory()->create([

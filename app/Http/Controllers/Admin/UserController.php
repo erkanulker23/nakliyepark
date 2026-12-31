@@ -80,6 +80,9 @@ class UserController extends Controller
             'role' => 'required|in:admin,musteri,nakliyeci',
             'phone' => 'nullable|string|max:20',
         ]);
+        if ($user->isAdmin() && $request->role !== 'admin' && User::where('role', 'admin')->count() <= 1) {
+            return back()->with('error', 'Son yöneticinin rolü değiştirilemez.');
+        }
         $user->update($request->only(['name', 'email', 'role', 'phone']));
         if ($request->filled('password')) {
             $request->validate(['password' => 'min:8|confirmed']);

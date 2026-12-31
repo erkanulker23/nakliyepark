@@ -33,14 +33,11 @@ class ForgotPasswordController extends Controller
             ]);
         }
 
-        $status = Password::sendResetLink(
+        Password::sendResetLink(
             $request->only('email')
         );
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
-        }
-
-        return back()->withErrors(['email' => __($status)]);
+        // Hesabın var olup olmadığını ele verme
+        return back()->with('status', 'Bu e-posta ile kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi.');
     }
 }

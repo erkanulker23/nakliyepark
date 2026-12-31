@@ -89,7 +89,7 @@
                         <li class="flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0">
                             <span class="text-slate-800">{{ $t->company->name ?? '—' }}</span>
                             <span class="font-medium text-slate-800">{{ number_format($t->amount, 0, ',', '.') }} ₺</span>
-                            <span class="text-xs px-2 py-0.5 rounded {{ $t->status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">{{ $t->status }}</span>
+                            <span class="text-xs px-2 py-0.5 rounded {{ $t->status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">{{ ['pending' => 'Beklemede', 'accepted' => 'Kabul edildi', 'rejected' => 'Reddedildi'][$t->status] ?? $t->status }}</span>
                         </li>
                     @empty
                         <li class="text-slate-500 py-1">Henüz teklif yok.</li>

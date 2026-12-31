@@ -39,7 +39,7 @@
                     <td class="font-medium">{{ $i->from_city }} → {{ $i->to_city }}</td>
                     <td>{{ $i->company->name ?? '-' }}</td>
                     <td class="text-slate-600">{{ $i->load_type ?? '-' }} · {{ $i->load_date?->format('d.m.Y') }} · {{ $i->volume_m3 }} m³</td>
-                    <td><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">{{ $i->status }}</span></td>
+                    <td><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">{{ ['active' => 'Aktif', 'closed' => 'Kapalı', 'passive' => 'Pasif', 'inactive' => 'Pasif'][$i->status] ?? $i->status }}</span></td>
                     <td class="text-right">
                         <a href="{{ route('admin.yuk-ilanlari.show', $i) }}" class="text-indigo-600 hover:underline text-sm font-medium">Detay</a>
                         <a href="{{ route('admin.yuk-ilanlari.edit', $i) }}" class="ml-2 text-indigo-600 hover:underline text-sm font-medium">Düzenle</a>

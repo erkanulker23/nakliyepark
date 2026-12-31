@@ -16,6 +16,7 @@
         html.app-dark .app-shell { background: #0f172a; color: #f1f5f9; }
         html.app-dark .app-shell .app-main { background: #0f172a; }
     </style>
+    <script>(function(){if(localStorage.getItem('app-dark')==='1')document.documentElement.classList.add('app-dark','dark');})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -71,6 +72,9 @@
                     <span>{{ $adminInfo }}</span>
                 </div>
             @endif
+            @if($errors->any())
+                <div class="app-alert app-alert--error" role="alert"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+            @endif
             @yield('content')
             </div>
         </main>
@@ -116,14 +120,14 @@
         }
         var saved = localStorage.getItem('app-dark');
         if (saved === '1') {
-            document.documentElement.classList.add('app-dark');
+            document.documentElement.classList.add('app-dark', 'dark');
             if (iconSun) iconSun.classList.remove('hidden');
             if (iconMoon) iconMoon.classList.add('hidden');
             setMeta(true);
         } else { setMeta(false); }
         if (toggle) {
             toggle.addEventListener('click', function() {
-                document.documentElement.classList.toggle('app-dark');
+                document.documentElement.classList.toggle('dark', document.documentElement.classList.toggle('app-dark'));
                 var dark = document.documentElement.classList.contains('app-dark');
                 localStorage.setItem('app-dark', dark ? '1' : '0');
                 if (iconSun) iconSun.classList.toggle('hidden', !dark);

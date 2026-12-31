@@ -416,8 +416,8 @@
 
     <script>
     document.addEventListener('DOMContentLoaded', function() {
-        var provincesUrl = {!! json_encode(route('api.turkey.provinces')) !!};
-        var districtsUrl = {!! json_encode(route('api.turkey.districts')) !!};
+        var provincesUrl = {{ \Illuminate\Support\Js::from(route('api.turkey.provinces')) }};
+        var districtsUrl = {{ \Illuminate\Support\Js::from(route('api.turkey.districts')) }};
         @php
             $fallbackIlList = array_keys(config('turkey_city_coordinates', []));
             if (empty($fallbackIlList)) {
@@ -425,8 +425,8 @@
             }
         @endphp
         var fallbackProvinces = @json($fallbackIlList);
-        var currentCity = {!! json_encode(old('city', $company->city)) !!};
-        var currentDistrict = {!! json_encode(old('district', $company->district)) !!};
+        var currentCity = {{ \Illuminate\Support\Js::from(old('city', $company->city)) }};
+        var currentDistrict = {{ \Illuminate\Support\Js::from(old('district', $company->district)) }};
         var provSel = document.getElementById('company_province_id');
         var distSel = document.getElementById('company_district_id');
         var cityInp = document.getElementById('company_city');

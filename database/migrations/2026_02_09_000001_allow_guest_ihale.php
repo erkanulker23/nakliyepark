@@ -18,7 +18,7 @@ return new class extends Migration
             Schema::getConnection()->statement('ALTER TABLE ihaleler MODIFY user_id BIGINT UNSIGNED NULL');
         }
         if ($driver === 'sqlite') {
-            Schema::getConnection()->statement('-- sqlite: user_id stays required; use guest_contact_* for guest ihaleler with a system user');
+            Schema::table('ihaleler', fn (Blueprint $table) => $table->unsignedBigInteger('user_id')->nullable()->change());
         }
     }
 

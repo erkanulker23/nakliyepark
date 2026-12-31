@@ -1,4 +1,5 @@
 import './bootstrap';
+import './motion';
 
 // PWA: Register Service Worker for "Add to Home Screen"
 if ('serviceWorker' in navigator) {

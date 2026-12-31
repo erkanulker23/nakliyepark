@@ -20,7 +20,7 @@ class EnsureEmailVerifiedForPanel
 
         $user = $request->user();
         // Test ortamı: bu e-postalar için doğrulama zorunlu değil
-        $testEmails = ['firma@nakliyepark.test', 'musteri@nakliyepark.test'];
+        $testEmails = app()->environment('local') ? ['firma@nakliyepark.test', 'musteri@nakliyepark.test'] : [];
         $companyApprovedByAdmin = $user->company && $user->company->approved_at !== null;
         $skipVerification = $user->isAdmin()
             || in_array($user->email, $testEmails, true)

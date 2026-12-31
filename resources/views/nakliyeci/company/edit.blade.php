@@ -187,7 +187,7 @@
 
         {{-- Sticky / inline actions --}}
         <div class="flex flex-col sm:flex-row gap-3 pt-2">
-            <button type="submit" class="order-1 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl text-base font-bold bg-[var(--panel-primary)] text-white shadow-lg shadow-emerald-500/25 hover:opacity-95 active:scale-[0.99] transition-all">
+            <button type="submit" class="order-1 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl text-base font-bold bg-[var(--panel-primary)] text-white shadow-lg hover:opacity-95 active:scale-[0.99] transition-all">
                 Kaydet
             </button>
             <a href="{{ route('nakliyeci.dashboard') }}" class="order-2 w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-2xl text-base font-medium border border-[var(--panel-border)] bg-[var(--panel-surface)] text-[var(--panel-text)] hover:bg-[var(--panel-bg)] transition-colors">
@@ -236,15 +236,15 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    var provincesUrl = {!! json_encode(route('api.turkey.provinces')) !!};
-    var districtsUrl = {!! json_encode(route('api.turkey.districts')) !!};
+    var provincesUrl = {{ \Illuminate\Support\Js::from(route('api.turkey.provinces')) }};
+    var districtsUrl = {{ \Illuminate\Support\Js::from(route('api.turkey.districts')) }};
     @php
         $coordConfig = config('turkey_city_coordinates', []);
         $fallbackProvinces = is_array($coordConfig) && !empty($coordConfig) ? array_keys($coordConfig) : ['Adana','Ankara','Antalya','İstanbul','İzmir'];
     @endphp
     var fallbackProvinces = @json($fallbackProvinces);
-    var currentCity = {!! json_encode(old('city', $pending['city'] ?? $company->city)) !!};
-    var currentDistrict = {!! json_encode(old('district', $pending['district'] ?? $company->district)) !!};
+    var currentCity = {{ \Illuminate\Support\Js::from(old('city', $pending['city'] ?? $company->city)) }};
+    var currentDistrict = {{ \Illuminate\Support\Js::from(old('district', $pending['district'] ?? $company->district)) }};
     var provSel = document.getElementById('nakliyeci_company_province');
     var distSel = document.getElementById('nakliyeci_company_district');
     var cityInp = document.getElementById('nakliyeci_company_city');

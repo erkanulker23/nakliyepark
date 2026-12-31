@@ -148,6 +148,33 @@ class Ihale extends Model
         ];
     }
 
+    /** Talep sahibinin herkese açık adı: "Ayşe Yılmaz" -> "Ayşe Y." (KVKK) */
+    public function getPublicOwnerNameAttribute(): string
+    {
+        $name = trim((string) ($this->user?->name ?? $this->guest_contact_name));
+        if ($name === '') {
+            return 'Misafir';
+        }
+        $parts = preg_split('/\s+/u', $name);
+        $first = array_shift($parts);
+
+        return $parts === [] ? $first : $first.' '.mb_strtoupper(mb_substr((string) end($parts), 0, 1)).'.';
+    }
+
+    /** Açık adres ve iletişim bilgisi: yalnızca admin, talep sahibi ve teklifi kabul edilen firma. */
+    public function canShowPrivateDetailsTo(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        if ($user->isAdmin() || ($this->user_id !== null && $this->user_id === $user->id)) {
+            return true;
+        }
+
+        return $user->isNakliyeci() && $user->company
+            && $this->teklifler()->where('company_id', $user->company->id)->where('status', 'accepted')->exists();
+    }
+
     public function isPending(): bool
     {
         return $this->status === 'pending';

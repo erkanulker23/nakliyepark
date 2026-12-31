@@ -32,7 +32,7 @@
                     <p class="text-sm text-slate-500 mt-1">
                         {{ $vehicleTypes[$item->vehicle_type] ?? $item->vehicle_type }}
                         @if($item->city) · {{ $item->city }}@endif
-                        @if($item->year) · {{ $item->year }} model@endif
+                        @if($item->year) · {{ $item->year }} model @endif
                         @if($item->price) · {{ number_format($item->price, 0, ',', '.') }} ₺@endif
                     </p>
                 </div>

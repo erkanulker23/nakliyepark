@@ -18,7 +18,7 @@
     border-color: rgba(255,255,255,.06);
 }
 #firmalar-map {
-    background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%);
+    background: linear-gradient(180deg, #f0fdf4 0%, #eef7fb 100%);
     min-height: 480px;
 }
 .dark #firmalar-map {
@@ -46,7 +46,7 @@
 #firmalar-map .leaflet-control-zoom a:first-child { border-radius: 12px 12px 0 0 !important; }
 #firmalar-map .leaflet-control-zoom a:last-child { border-radius: 0 0 12px 12px !important; }
 #firmalar-map .leaflet-control-zoom a:hover {
-    background: #059669 !important;
+    background: #0b719e !important;
     color: #fff !important;
 }
 .dark #firmalar-map .leaflet-control-zoom a {
@@ -54,7 +54,7 @@
     color: #e4e4e7 !important;
 }
 .dark #firmalar-map .leaflet-control-zoom a:hover {
-    background: #059669 !important;
+    background: #0b719e !important;
     color: #fff !important;
 }
 #firmalar-map .leaflet-control-attribution {
@@ -73,11 +73,11 @@
     width: 44px;
     height: 44px;
     border-radius: 50% 50% 50% 0;
-    background: linear-gradient(145deg, #10b981 0%, #059669 50%, #047857 100%);
+    background: linear-gradient(145deg, #1587b6 0%, #0b719e 50%, #0a5d83 100%);
     transform: rotate(-45deg);
-    box-shadow: 0 4px 14px rgba(5,150,105,.35), 0 0 0 3px rgba(255,255,255,.9);
+    box-shadow: 0 4px 14px rgba(21, 135, 182,.35), 0 0 0 3px rgba(255,255,255,.9);
 }
-.dark .firma-map-marker { box-shadow: 0 4px 14px rgba(5,150,105,.4), 0 0 0 3px rgba(24,24,27,.95); }
+.dark .firma-map-marker { box-shadow: 0 4px 14px rgba(21, 135, 182,.4), 0 0 0 3px rgba(24,24,27,.95); }
 .firma-map-marker-inner {
     transform: rotate(45deg);
     color: #fff;
@@ -214,7 +214,7 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19 }).addTo(map);
     var pinIcon = L.divIcon({
         className: 'firma-map-marker',
-        html: '<span class="firma-map-marker-inner">🚚</span>',
+        html: '<span class="firma-map-marker-inner"><img src="/img/kamyon-yan.webp" alt="" style="width:30px;height:auto"></span>',
         iconSize: [40, 40],
         iconAnchor: [20, 40]
     });
@@ -227,7 +227,7 @@
         var popHtml = '<div style="padding:16px 18px; font-family:inherit;">' +
             '<p style="margin:0; font-weight:600; color:#18181b; font-size:15px; letter-spacing:-0.01em;">' + name + '</p>' +
             (city ? '<p style="margin:6px 0 0; font-size:13px; color:#71717a;">' + city + '</p>' : '') +
-            '<a href="' + url + '" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#059669,#047857); color:#fff; font-size:13px; font-weight:600; text-decoration:none; box-shadow:0 2px 8px rgba(5,150,105,.3);">Firma sayfası →</a>' +
+            '<a href="' + url + '" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#0b719e,#0a5d83); color:#fff; font-size:13px; font-weight:600; text-decoration:none; box-shadow:0 2px 8px rgba(21, 135, 182,.3);">Firma sayfası →</a>' +
             '</div>';
         var m = L.marker([c.lat, c.lng], { icon: pinIcon }).addTo(map);
         m.bindPopup(popHtml, { maxWidth: 280, minWidth: 220 });

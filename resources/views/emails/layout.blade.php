@@ -23,7 +23,7 @@
         .wrapper { width: 100%; table-layout: fixed; background-color: #f8fafc; }
         .content { max-width: 600px; margin: 0 auto; }
         .email-card { border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
-        .header-bg { background-color: #059669; }
+        .header-bg { background-color: #0b719e; }
         .footer-bg { background-color: #f1f5f9; }
         @media only screen and (max-width: 600px) {
             .content, .inner-content { width: 100% !important; max-width: 100% !important; }
@@ -48,7 +48,7 @@
                                 @if($logoUrl)
                                     <img src="{{ $logoUrl }}" alt="{{ $siteName }}" width="140" height="44" style="display: block; max-height: 44px; width: auto; object-fit: contain;">
                                 @else
-                                    <span style="font-size: 22px; font-weight: 700; color: #059669; letter-spacing: -0.02em;">{{ $siteName }}</span>
+                                    <span style="font-size: 22px; font-weight: 700; color: #0b719e; letter-spacing: -0.02em;">{{ $siteName }}</span>
                                 @endif
                             </a>
                         </td>
@@ -69,10 +69,10 @@
                                             Bu e-posta <strong style="color: #475569;">{{ config('seo.site_name', 'NakliyePark') }}</strong> tarafından gönderilmiştir.
                                         </p>
                                         <p style="margin: 0; font-size: 12px;">
-                                            <a href="{{ url('/') }}" style="color: #059669; text-decoration: none; font-weight: 500;">Siteyi ziyaret et</a>
+                                            <a href="{{ url('/') }}" style="color: #0b719e; text-decoration: none; font-weight: 500;">Siteyi ziyaret et</a>
                                             @if(!empty($contact_email = \App\Models\Setting::get('contact_email')))
                                                 <span style="color: #cbd5e1;"> · </span>
-                                                <a href="mailto:{{ $contact_email }}" style="color: #059669; text-decoration: none; font-weight: 500;">İletişim</a>
+                                                <a href="mailto:{{ $contact_email }}" style="color: #0b719e; text-decoration: none; font-weight: 500;">İletişim</a>
                                             @endif
                                         </p>
                                     </td>

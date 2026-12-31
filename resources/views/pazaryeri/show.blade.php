@@ -8,7 +8,7 @@
 @section('title', $listing->title . ' - Pazaryeri')
 @section('meta_description', Str::limit(strip_tags($listing->description ?? $listing->title), 160) ?: ($listing->title . ' - NakliyePark Pazaryeri ilanı.'))
 @section('canonical_url', route('pazaryeri.show', [$listing, $listingSlug]))
-@section('og_image', $pazaryeriOgImage)
+@section('og_image', $pazaryeriOgImage ?? '')
 @section('og_type', 'product')
 
 @php
@@ -52,7 +52,7 @@
     }
 @endphp
 @push('structured_data')
-<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 
 @section('content')
@@ -104,7 +104,7 @@
                             </div>
                         @endif
                     @else
-                        <div class="relative aspect-[2/1] sm:aspect-[21/9] max-h-[400px] bg-gradient-to-br from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-700 flex items-center justify-center">
+                        <div class="relative aspect-[2/1] sm:aspect-[21/9] max-h-[400px] flex items-center justify-center">
                             <div class="text-zinc-400 dark:text-zinc-500 text-center p-8">
                                 <svg class="w-24 h-24 mx-auto mb-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
                                 <p class="font-medium">{{ $vehicleTypes[$listing->vehicle_type] ?? $listing->vehicle_type }}</p>

@@ -21,7 +21,7 @@
         <div><span class="text-slate-500">Yük tipi:</span> {{ $yuk_ilanlari->load_type ?? '-' }}</div>
         <div><span class="text-slate-500">Tarih:</span> {{ $yuk_ilanlari->load_date?->format('d.m.Y') ?? '-' }}</div>
         <div><span class="text-slate-500">Hacim:</span> {{ $yuk_ilanlari->volume_m3 ?? '-' }} m³</div>
-        <div><span class="text-slate-500">Durum:</span> {{ $yuk_ilanlari->status }}</div>
+        <div><span class="text-slate-500">Durum:</span> {{ ['active' => 'Aktif', 'closed' => 'Kapalı', 'passive' => 'Pasif', 'inactive' => 'Pasif'][$yuk_ilanlari->status] ?? $yuk_ilanlari->status }}</div>
         @if($yuk_ilanlari->description)
             <div class="sm:col-span-2"><span class="text-slate-500">Açıklama:</span> {{ $yuk_ilanlari->description }}</div>
         @endif

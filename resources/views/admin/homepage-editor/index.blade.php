@@ -10,7 +10,7 @@
 .sortable-handle { -webkit-user-select: none; user-select: none; pointer-events: auto; }
 .homepage-sortable-ghost { opacity: 0.4; background: #e2e8f0; }
 .dark .homepage-sortable-ghost { background: #475569; }
-.homepage-sortable-chosen { outline: 2px solid #10b981; outline-offset: -2px; }
+.homepage-sortable-chosen { outline: 2px solid #1587b6; outline-offset: -2px; }
 .homepage-sortable-drag { opacity: 0.95; }
 </style>
 @endpush

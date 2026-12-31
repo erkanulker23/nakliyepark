@@ -39,7 +39,7 @@
                             @endif
                         </td>
                         <td class="text-right">
-                            <a href="{{ asset('storage/'.$doc->file_path) }}" target="_blank" class="text-sm text-emerald-600 hover:underline mr-3">Görüntüle</a>
+                            <a href="{{ route('evrak.show', $doc) }}" target="_blank" class="text-sm text-emerald-600 hover:underline mr-3">Görüntüle</a>
                             <form method="POST" action="{{ route('nakliyeci.evraklar.destroy', $doc->id) }}" class="inline" onsubmit="return confirm('Bu evrakı silmek istediğinize emin misiniz?');">
                                 @csrf
                                 @method('DELETE')

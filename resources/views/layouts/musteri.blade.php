@@ -10,6 +10,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>@yield('title', 'Panel') - NakliyePark</title>
+    <script>(function(){if(localStorage.getItem('app-dark')==='1')document.documentElement.classList.add('app-dark','dark');})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -69,14 +70,14 @@
         }
         var saved = localStorage.getItem('app-dark');
         if (saved === '1') {
-            document.documentElement.classList.add('app-dark');
+            document.documentElement.classList.add('app-dark', 'dark');
             if (iconSun) iconSun.classList.remove('hidden');
             if (iconMoon) iconMoon.classList.add('hidden');
             setMeta(true);
         } else { setMeta(false); }
         if (toggle) {
             toggle.addEventListener('click', function() {
-                document.documentElement.classList.toggle('app-dark');
+                document.documentElement.classList.toggle('dark', document.documentElement.classList.toggle('app-dark'));
                 var dark = document.documentElement.classList.contains('app-dark');
                 localStorage.setItem('app-dark', dark ? '1' : '0');
                 if (iconSun) iconSun.classList.toggle('hidden', !dark);

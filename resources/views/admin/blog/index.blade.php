@@ -16,7 +16,8 @@
         <select name="status" class="admin-input py-2 w-36 text-sm">
             <option value="">Tüm durumlar</option>
             <option value="published" {{ ($filters['status'] ?? '') === 'published' ? 'selected' : '' }}>Yayında</option>
-            <option value="draft" {{ ($filters['status'] ?? '') === 'draft' ? 'selected' : '' }}>Taslak</option>
+            <option value="scheduled" {{ ($filters['status'] ?? '') === 'scheduled' ? 'selected' : '' }}>Zamanlandı</option>
+<option value="draft" {{ ($filters['status'] ?? '') === 'draft' ? 'selected' : '' }}>Taslak</option>
         </select>
         <select name="featured" class="admin-input py-2 w-32 text-sm">
             <option value="">Öne çıkan</option>
@@ -28,7 +29,7 @@
             <a href="{{ route('admin.blog.index') }}" class="text-slate-500 hover:underline text-sm py-2">Temizle</a>
         @endif
     </form>
-    <a href="{{ route('admin.blog.create') }}" class="admin-btn-primary">Yeni yazı</a>
+    <div class="flex items-center gap-4 shrink-0"><a href="{{ route('admin.blog-categories.index') }}" class="text-sm font-medium text-emerald-700 dark:text-emerald-300 hover:underline whitespace-nowrap">Kategoriler</a><a href="{{ route('admin.blog.create') }}" class="admin-btn-primary whitespace-nowrap">Yeni yazı</a></div>
 </div>
 <div class="admin-card overflow-hidden">
     <table class="w-full admin-table">
@@ -48,10 +49,10 @@
                     <td class="font-medium text-slate-800">{{ $p->title }}</td>
                     <td class="text-slate-600">{{ $p->category?->name ?? '—' }}</td>
                     <td class="text-slate-500 text-sm">{{ $p->slug }}</td>
-                    <td class="text-slate-600 text-sm">{{ $p->published_at?->format('d.m.Y') ?? '—' }}</td>
+                    <td class="text-slate-600 text-sm">@if(! $p->published_at)Taslak @elseif($p->isScheduled())<strong>{{ $p->published_at->format('d.m.Y H:i') }}</strong> yayınlanacak @else{{ $p->published_at->format('d.m.Y') }} @endif</td>
                     <td>@if($p->featured)<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">Öne çıkan</span>@else — @endif</td>
                     <td class="text-right">
-                        @if($p->published_at && $p->slug)
+                        @if($p->published_at && ! $p->isScheduled() && $p->slug)
                             <a href="{{ route('blog.show', $p->slug) }}" target="_blank" rel="noopener" class="text-slate-600 dark:text-slate-400 hover:underline text-sm font-medium">Blog sayfasına git</a>
                             <span class="text-slate-300 dark:text-slate-600 mx-1">|</span>
                         @endif

@@ -4,129 +4,98 @@
 @section('meta_description', $metaDescription ?? 'Taşınma tarihinize göre planlayıcı. Hangi işlemler ne zaman yapılmalı?')
 
 @section('content')
-<div class="page-container py-6 sm:py-8">
-    <header class="mb-6 sm:mb-8">
-        <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Taşınma Takvimi</h1>
-        <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">Taşınma tarihinizi girin; hangi işlemleri ne zaman yapmanız gerektiğini görün.</p>
-        <p class="mt-3 text-zinc-600 dark:text-zinc-400 text-base">Taşınma takvimi, taşınma gününüze göre ev sahibine bildirim, abonelik iptali, adres güncellemesi ve paketleme gibi yapılacak işlemleri tarih bazlı planlamanıza yardımcı olur. Ücretsiz taşınma planlayıcı ile hiçbir adımı atlamayın.</p>
-    </header>
-
-    <div>
-        <div class="card rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5 sm:p-6 mb-6" id="move-date-card">
-            <label for="move-date" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Taşınma tarihi *</label>
-            <div class="flex flex-wrap items-center gap-3">
-                <input type="date" id="move-date" class="input-touch w-full sm:w-auto min-h-[44px] border border-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 rounded-xl py-2.5 flex-1" style="min-width: 160px;">
-                <button type="button" id="move-date-apply" class="btn-touch min-h-[44px] px-5 py-2.5 rounded-xl font-medium bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm">Takvimi göster</button>
-            </div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Tarih seçip &quot;Takvimi göster&quot;e tıklayın veya takvimi otomatik görmek için bir tarih seçin.</p>
-        </div>
-
-        <div id="calendar-timeline" class="grid grid-cols-2 md:grid-cols-1 gap-4 hidden">
-            @foreach($phases as $phase => $tasks)
-                <div class="card rounded-2xl border border-zinc-200/80 dark:border-zinc-800 overflow-hidden" data-phase="{{ $phase }}">
-                    <div class="p-4 sm:p-5 bg-gradient-to-r from-amber-50 to-white dark:from-amber-950/20 dark:to-zinc-900 border-b border-zinc-100 dark:border-zinc-800">
-                        <div class="flex items-center gap-3">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            </span>
-                            <div>
-                                <h2 class="font-semibold text-zinc-900 dark:text-white phase-label">{{ $phase }}</h2>
-                                <p class="text-sm text-zinc-500 dark:text-zinc-400 phase-date">—</p>
-                            </div>
-                        </div>
-                    </div>
-                    <ul class="p-4 sm:p-5 space-y-2">
-                        @foreach($tasks as $task)
-                            <li class="flex items-start gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                                <span class="w-5 h-5 shrink-0 rounded-full border-2 border-amber-300 dark:border-amber-600 mt-0.5"></span>
-                                {{ $task }}
-                            </li>
-                        @endforeach
-                    </ul>
+<section class="bg-emerald-600 text-white overflow-hidden">
+    <div class="np-wide pt-6 pb-14 sm:pb-20">
+        <div class="np-onblue">@include('tools.partials.nav')</div>
+        <div class="mt-10 grid lg:grid-cols-[minmax(0,1fr)_auto] gap-10 items-end">
+            <div>
+                <h1 class="np-display np-rise">Hangi gün ne yapmalı?</h1>
+                <p class="mt-4 text-lg text-emerald-100 np-rise" style="--n:1">Taşınma gününüzü seçin, dört haftalık planınız hazırlansın.</p>
+                <div class="mt-8 max-w-md rounded-3xl bg-white text-zinc-900 p-3 np-rise" style="--n:2">
+                    <label for="move-date" class="block px-3 pt-1 text-sm text-zinc-600">Taşınma günü</label>
+                    <input type="date" id="move-date" class="w-full min-h-[52px] px-3 bg-transparent text-xl font-semibold rounded-2xl focus:outline-none focus:bg-emerald-50 [color-scheme:light]">
                 </div>
-            @endforeach
-        </div>
-
-        <div id="calendar-empty" class="card rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-12 text-center">
-            <p class="text-zinc-500 dark:text-zinc-400">Taşınma tarihini seçtiğinizde takvim burada görünecektir.</p>
+            </div>
+            <div class="np-count" id="geri-sayim" aria-live="polite"><b id="gun-sayi">28</b><span id="gun-yazi">günlük plan</span></div>
         </div>
     </div>
-
-    <section class="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800" aria-labelledby="nasil-calisir-calendar">
-        <h2 id="nasil-calisir-calendar" class="text-lg font-semibold text-zinc-900 dark:text-white mb-3">Taşınma takvimi nasıl kullanılır?</h2>
-        <div class="prose prose-sm prose-zinc dark:prose-invert max-w-none text-zinc-600 dark:text-zinc-400">
-            @if(!empty($toolContent))
-                {!! $toolContent !!}
-            @else
-                <p>Taşınma takvimi, taşınma gününüze göre hangi işlemleri ne zaman yapmanız gerektiğini adım adım gösterir. Böylece ev sahibine bildirim, abonelik iptali, adres güncellemesi ve paketleme gibi işlemleri kaçırmazsınız.</p>
-                <p><strong>Kullanım:</strong> Yukarıdaki alandan taşınma tarihinizi seçin. Takvim otomatik olarak güncellenir ve her faz için (4 hafta önce, 3 hafta önce, 2 hafta önce, 1 hafta önce, 3 gün önce, 1 gün önce ve taşınma günü) tam tarihler ile yapılacak işlemler listelenir. Bu listeyi takip ederek taşınma sürecinizi stressiz planlayabilirsiniz.</p>
-            @endif
-        </div>
-    </section>
+</section>
+<div class="np-wide py-14 sm:py-20" id="takvim">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+        <h2 class="np-h2" id="takvim-baslik">Taşınmaya kadar yapılacaklar</h2>
+        <button type="button" id="ics" class="btn-primary min-h-[52px] px-6 text-base" hidden>Telefonumun takvimine ekle</button>
+    </div>
+    <ol class="np-tl">
+        @foreach($phases as $phase => $tasks)
+            <li data-offset="{{ $phaseOffsets[$phase] ?? 0 }}" data-phase="{{ $phase }}">
+                <div class="np-tl__date" aria-hidden="true"><small data-ay></small><b data-gun>{{ $loop->iteration }}</b><small data-hafta></small></div>
+                <div class="np-tl__card">
+                    <h3 class="text-2xl font-semibold tracking-[-0.025em]">{{ $phase }}</h3>
+                    <p class="text-zinc-600 dark:text-zinc-400 min-h-6" data-tarih></p>
+                    <ul class="mt-4 grid sm:grid-cols-2 gap-2.5">
+                        @foreach($tasks as $task)<li><label class="np-check"><input type="checkbox" data-is="{{ $loop->parent->index }}-{{ $loop->index }}"><i aria-hidden="true"></i><span>{{ $task }}</span></label></li>@endforeach
+                    </ul>
+                </div>
+            </li>
+        @endforeach
+    </ol>
+    <div class="mt-14 rounded-[2rem] bg-kraft-100 dark:bg-zinc-900 p-7 sm:p-10 flex flex-wrap items-center justify-between gap-6">
+        <div><h2 class="np-h2">İlk iş: firmaları yarıştırın</h2><p class="mt-2 text-lg text-zinc-700 dark:text-zinc-300">Gününüz belliyse ihale açın, teklifler gelsin.</p></div>
+        <a href="{{ route('ihale.create') }}" class="btn-primary min-h-[56px] px-8 text-lg">İhale başlat</a>
+    </div>
+    @if(!empty($toolContent))@include('tools.partials.extras', ['baslik' => 'Taşınma takvimi nasıl kullanılır?', 'varsayilan' => ''])@endif
 </div>
 
 @push('scripts')
 <script>
 (function() {
-    const moveDateEl = document.getElementById('move-date');
-    const timeline = document.getElementById('calendar-timeline');
-    const emptyEl = document.getElementById('calendar-empty');
-    const phaseOffsets = @json($phaseOffsets ?? []);
+    const input = document.getElementById('move-date');
+    const rows = [...document.querySelectorAll('.np-tl > li')];
+    const checks = [...document.querySelectorAll('[data-is]')];
+    const KEY = 'np-takvim';
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ gun: input.value, isler: checks.filter((c) => c.checked).map((c) => c.dataset.is) })); } catch (e) {} };
+    const tr = (d, o) => d.toLocaleDateString('tr-TR', o);
+    const dayOf = (row) => { const d = new Date(input.value + 'T12:00'); d.setDate(d.getDate() + Number(row.dataset.offset)); return d; };
+    const stamp = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
 
-    function formatDate(d) {
-        return d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    }
-
-    function update() {
-        const val = moveDateEl.value;
-        if (!val) {
-            timeline.classList.add('hidden');
-            emptyEl.classList.remove('hidden');
-            return;
-        }
-
-        const moveDate = new Date(val + 'T12:00:00');
-        if (isNaN(moveDate.getTime())) {
-            timeline.classList.add('hidden');
-            emptyEl.classList.remove('hidden');
-            return;
-        }
-
-        timeline.classList.remove('hidden');
-        emptyEl.classList.add('hidden');
-
-        Object.keys(phaseOffsets).forEach(function(label) {
-            const offset = phaseOffsets[label];
-            const d = new Date(moveDate);
-            d.setDate(d.getDate() + offset);
-            const block = timeline.querySelector('[data-phase="' + label.replace(/"/g, '\\"') + '"]');
-            if (block) {
-                const dateEl = block.querySelector('.phase-date');
-                if (dateEl) dateEl.textContent = formatDate(d);
-            }
+    function draw() {
+        const ok = input.value && !isNaN(new Date(input.value + 'T12:00'));
+        document.getElementById('ics').hidden = !ok;
+        document.getElementById('takvim').classList.toggle('is-ready', !!ok);
+        if (!ok) return;
+        const today = new Date(); today.setHours(12, 0, 0, 0);
+        const left = Math.round((new Date(input.value + 'T12:00') - today) / 864e5);
+        document.getElementById('gun-sayi').textContent = Math.abs(left);
+        document.getElementById('gun-yazi').textContent = left > 0 ? 'gün kaldı' : left === 0 ? 'Bugün taşınıyorsunuz' : 'gün önce taşındınız';
+        let now = null;
+        rows.forEach((row, i) => {
+            const d = dayOf(row);
+            row.querySelector('[data-ay]').textContent = tr(d, { month: 'short' });
+            row.querySelector('[data-gun]').textContent = d.getDate();
+            row.querySelector('[data-hafta]').textContent = tr(d, { weekday: 'short' });
+            row.querySelector('[data-tarih]').textContent = tr(d, { day: 'numeric', month: 'long', weekday: 'long' });
+            row.classList.remove('is-now', 'is-flip'); void row.offsetWidth; row.style.setProperty('--n', i); row.classList.add('is-flip');
+            row.classList.toggle('is-past', d < today);
+            if (!now && d >= today) now = row;
         });
+        if (now) now.classList.add('is-now');
     }
-
-    if (moveDateEl) {
-        moveDateEl.addEventListener('change', update);
-        moveDateEl.addEventListener('input', update);
-        moveDateEl.addEventListener('blur', update);
-    }
-    var applyBtn = document.getElementById('move-date-apply');
-    if (applyBtn) {
-        applyBtn.addEventListener('click', function() {
-            if (moveDateEl) moveDateEl.focus();
-            update();
-        });
-    }
-    var dateCard = document.getElementById('move-date-card');
-    if (dateCard && moveDateEl) {
-        dateCard.addEventListener('click', function(ev) {
-            if (ev.target === moveDateEl || ev.target.id === 'move-date-apply') return;
-            moveDateEl.focus();
-            try { moveDateEl.showPicker && moveDateEl.showPicker(); } catch (e) {}
-        });
-    }
+    input.addEventListener('change', () => { draw(); keep(); });
+    checks.forEach((c) => c.addEventListener('change', keep));
+    document.getElementById('ics').addEventListener('click', () => {
+        const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+        const events = rows.map((row, i) => { const d = dayOf(row); const e = new Date(d); e.setDate(e.getDate() + 1); return ['BEGIN:VEVENT', 'UID:np-' + stamp(d) + '-' + i + '@nakliyepark.com', 'DTSTAMP:' + now, 'DTSTART;VALUE=DATE:' + stamp(d), 'DTEND;VALUE=DATE:' + stamp(e), 'SUMMARY:Taşınma: ' + row.dataset.phase, 'DESCRIPTION:' + [...row.querySelectorAll('.np-check span')].map((s) => '- ' + s.textContent.replace(/([,;\\])/g, '\\$1')).join('\\n'), 'END:VEVENT'].join('\r\n'); });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NakliyePark//TR', ...events, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+        a.download = 'tasinma-takvimi.ics';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    });
+    if (saved.gun) input.value = saved.gun;
+    (saved.isler || []).forEach((id) => { const c = checks.find((x) => x.dataset.is === id); if (c) c.checked = true; });
+    draw();
 })();
 </script>
 @endpush

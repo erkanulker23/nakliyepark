@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5, user-scalable=yes">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#0b719e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
@@ -25,10 +25,6 @@
     <title>{{ $seo_title ?: config('seo.site_name') }}</title>
     @include('layouts.partials.seo-meta')
     @stack('meta')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet"></noscript>
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     @if(!empty($site_favicon_url ?? null))
         <link rel="icon" type="image/x-icon" href="{{ $site_favicon_url }}">
@@ -40,7 +36,7 @@
     @include('layouts.partials.structured-data')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>
-    (function(){var s=localStorage.getItem('site-theme');if(s==='dark')document.documentElement.classList.add('dark');else if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark');})();
+    (function(){var s=localStorage.getItem('site-theme');if(s==='dark')document.documentElement.classList.add('dark');else if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.remove('dark');})();
     </script>
     @stack('styles')
     @if(!empty($seo_head_codes ?? null)){!! $seo_head_codes !!}@endif
@@ -88,11 +84,12 @@
             <button type="button" id="toast-close-btn" class="toast-close shrink-0 p-1 rounded-lg hover:opacity-80" aria-label="Kapat">&times;</button>
         </div>
     @endif
-    <main class="min-h-screen pb-24 sm:pb-12 overflow-x-hidden max-w-[100vw]">
+    <main id="icerik" class="min-h-[60vh] pb-24 sm:pb-12 overflow-x-hidden max-w-[100vw]">
         @yield('content')
     </main>
     @include('layouts.partials.footer')
-    @include('layouts.partials.bottom-nav')
+    {{-- Firma sayfasının kendi alt çubuğu var (Ara, WhatsApp, Teklif iste) --}}
+    @unless(request()->routeIs('firmalar.show'))@include('layouts.partials.bottom-nav')@endunless
     @include('partials.feedback-widget')
     @if(!empty($custom_footer_html ?? null)){!! $custom_footer_html !!}@endif
     @if(!empty($custom_scripts ?? null)){!! $custom_scripts !!}@endif
@@ -121,7 +118,7 @@
             var saved = localStorage.getItem(STORAGE_KEY);
             if (saved === 'dark') setDark(true);
             else if (saved === 'light') setDark(false);
-            else setDark(true);
+            else setDark(false);
         }
         initTheme();
         toggle && toggle.addEventListener('click', function() { setDark(!isDark()); });

@@ -3,119 +3,84 @@
 @section('title', 'Hesap Oluştur - NakliyePark')
 @section('meta_description', 'NakliyePark hesabı oluşturun. Müşteri olarak ihale açın veya nakliye firması olarak teklif verin. Ücretsiz kayıt.')
 
-@section('content')
-<div class="w-full max-w-md">
-    <div class="card p-6 sm:p-8">
-        <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1 mb-6" role="tablist" aria-label="Üyelik türü">
-            @php $defaultRole = request('role', old('role', 'musteri')); $defaultRole = in_array($defaultRole, ['musteri', 'nakliyeci'], true) ? $defaultRole : 'musteri'; @endphp
-            <button type="button" role="tab" id="tab-role-musteri" aria-selected="{{ $defaultRole === 'musteri' ? 'true' : 'false' }}" data-role="musteri" tabindex="{{ $defaultRole === 'musteri' ? 0 : -1 }}"
-                class="register-role-tab flex-1 py-2.5 text-center text-sm font-medium rounded-lg transition-colors {{ $defaultRole === 'musteri' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white' }}">
-                Müşteri kaydı
-            </button>
-            <button type="button" role="tab" id="tab-role-nakliyeci" aria-selected="{{ $defaultRole === 'nakliyeci' ? 'true' : 'false' }}" data-role="nakliyeci" tabindex="{{ $defaultRole === 'nakliyeci' ? 0 : -1 }}"
-                class="register-role-tab flex-1 py-2.5 text-center text-sm font-medium rounded-lg transition-colors {{ $defaultRole === 'nakliyeci' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white' }}">
-                Nakliyeci kaydı
-            </button>
+@section('full')
+@php
+    $rol = old('role', request('role', 'musteri'));
+    $rol = in_array($rol, ['musteri', 'nakliyeci'], true) ? $rol : 'musteri';
+    $ad = old('name', trim(old('first_name', '').' '.old('last_name', '')));
+@endphp
+<main class="np-reg" data-rol="{{ $rol }}">
+    <aside class="np-reg__side">
+        <a href="{{ url('/') }}" class="text-2xl tracking-tight inline-flex min-h-[44px] items-center">nakliye<strong class="font-bold text-emerald-300">park</strong></a>
+        <div class="np-reg__swap my-auto">
+            @foreach(['musteri' => ['home', 'Taşınacaksanız', ['Tüm tekliflerinizi tek yerde görürsünüz', 'Firmayla buradan mesajlaşırsınız', 'Taşınma bitince firmayı puanlarsınız']], 'nakliyeci' => ['kamyon', 'Nakliyeciyseniz', ['Açık ihalelere fiyat verirsiniz', 'Boş dönüşlerinizi deftere yazarsınız', 'Firma sayfanız sitede yayınlanır']]] as $k => [$art, $baslik, $maddeler])
+                <div data-for="{{ $k }}">
+                    @include('partials.art', ['name' => $art, 'class' => $k === 'nakliyeci' ? 'w-full max-w-md -ml-3' : 'w-32'])
+                    <p class="np-display !text-[2.5rem] xl:!text-[3.25rem] mt-6">{{ $baslik }}</p>
+                    <ul class="mt-6 space-y-3 text-lg text-emerald-100">@foreach($maddeler as $m)<li class="flex gap-3"><svg class="w-6 h-6 shrink-0 text-kraft-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>{{ $m }}</li>@endforeach</ul>
+                </div>
+            @endforeach
         </div>
-        <h1 id="register-title" class="text-xl font-semibold text-zinc-900 dark:text-white mb-1" data-musteri="Müşteri hesabı oluştur" data-nakliyeci="Nakliyeci hesabı oluştur">{{ $defaultRole === 'musteri' ? 'Müşteri hesabı oluştur' : 'Nakliyeci hesabı oluştur' }}</h1>
-        <p id="register-desc" class="text-sm text-zinc-500 dark:text-zinc-400 mb-6" data-musteri="Nakliye ihtiyacınızı ilan edin, uygun fiyatlı teklifler alın. Binlerce nakliyeci sizin için hazır." data-nakliyeci="Deftere yazın, teklif verin. Her gün 2.500'den fazla işin paylaşıldığı bu platforma katılın.">{{ $defaultRole === 'musteri' ? 'Nakliye ihtiyacınızı ilan edin, uygun fiyatlı teklifler alın. Binlerce nakliyeci sizin için hazır.' : 'Deftere yazın, teklif verin. Her gün 2.500\'den fazla işin paylaşıldığı bu platforma katılın.' }}</p>
+    </aside>
+    <div class="np-reg__form">
+        <a href="{{ url('/') }}" class="lg:hidden text-2xl tracking-tight inline-flex min-h-[44px] items-center mb-6">nakliye<strong class="font-bold text-emerald-600 dark:text-emerald-300">park</strong></a>
+        <h1 class="np-h1 !text-[2.25rem] sm:!text-[2.75rem]">Hesabınızı açın</h1>
+        <p class="mt-2 text-lg text-zinc-600 dark:text-zinc-400">Ücretsiz. Zaten üyeyseniz <a href="{{ route('login') }}" class="font-medium text-emerald-700 dark:text-emerald-300 underline underline-offset-4">giriş yapın</a>.</p>
 
-    {{-- Step 1: Sadece rol seçimi (tek sayfa: form aşağıda) --}}
-        <form method="POST" action="{{ route('register') }}" id="register-form" class="space-y-4">
+        <form method="POST" action="{{ route('register') }}" id="register-form" class="mt-8 space-y-5">
             @csrf
-            {{-- Honeypot: botlar doldurur, gerçek kullanıcılar görmez --}}
             <div class="absolute -left-[9999px] opacity-0 h-0 overflow-hidden" aria-hidden="true">
                 <label for="register_company_website">Web siteniz</label>
                 <input type="text" name="{{ \App\Services\SpamGuard::HONEYPOT_FIELD }}" id="register_company_website" tabindex="-1" autocomplete="off">
             </div>
-            <input type="hidden" name="role" id="form-role" value="{{ $defaultRole }}">
-
-            @php
-                $nameParts = explode(' ', old('name', ''), 2);
-                $firstName = old('first_name', $nameParts[0] ?? '');
-                $lastName = old('last_name', $nameParts[1] ?? '');
-            @endphp
-            <div class="grid grid-cols-2 gap-4">
+            <fieldset>
+                <legend class="font-medium mb-2.5">Hangisi sizsiniz?</legend>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="np-choice !min-h-[7.5rem] !flex-col !items-start"><input type="radio" name="role" value="musteri" @checked($rol === 'musteri')>@include('partials.art', ['name' => 'home', 'class' => 'w-10'])<span>Taşınacağım</span></label>
+                    <label class="np-choice !min-h-[7.5rem] !flex-col !items-start"><input type="radio" name="role" value="nakliyeci" @checked($rol === 'nakliyeci')>@include('partials.art', ['name' => 'truck', 'class' => 'w-10'])<span>Nakliyeciyim</span></label>
+                </div>
+            </fieldset>
+            <div class="np-fold" data-for="nakliyeci"><div>
+                <label for="company_name" class="block font-medium mb-1.5">Firma adı</label>
+                <input id="company_name" type="text" name="company_name" value="{{ old('company_name') }}" autocomplete="organization" class="input-touch" placeholder="Tabelanızda yazan ad">
+                @error('company_name')<p class="np-err">{{ $message }}</p>@enderror
+            </div></div>
+            <div>
+                <label for="name" class="block font-medium mb-1.5">Ad soyad</label>
+                <input id="name" type="text" name="name" value="{{ $ad }}" required autocomplete="name" class="input-touch">
+                @error('name')<p class="np-err">{{ $message }}</p>@enderror
+            </div>
+            <div class="grid sm:grid-cols-2 gap-5">
                 <div>
-                    <label for="first_name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Adınız *</label>
-                    <input id="first_name" type="text" name="first_name" value="{{ $firstName }}" required
-                           class="input-touch @error('first_name') border-red-500 @enderror" placeholder="Adınız">
-                    @error('first_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                    <label for="email" class="block font-medium mb-1.5">E-posta</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required inputmode="email" autocomplete="email" class="input-touch" placeholder="ornek@eposta.com">
+                    @error('email')<p class="np-err">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="last_name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Soyadınız *</label>
-                    <input id="last_name" type="text" name="last_name" value="{{ $lastName }}" required
-                           class="input-touch @error('last_name') border-red-500 @enderror" placeholder="Soyadınız">
-                    @error('last_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                    <label for="phone" class="block font-medium mb-1.5">Cep telefonu (isteğe bağlı)</label>
+                    <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" inputmode="tel" autocomplete="tel" class="input-touch" placeholder="0532 111 22 33">
+                    @error('phone')<p class="np-err">{{ $message }}</p>@enderror
                 </div>
             </div>
-
             <div>
-                <label for="email" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">E-posta *</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required inputmode="email" autocomplete="email"
-                       class="input-touch @error('email') border-red-500 @enderror" placeholder="E-posta adresiniz">
-                @error('email')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <label for="phone" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Mobil numaranız</label>
-                <div class="flex rounded-[var(--radius-button)] overflow-hidden border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-800">
-                    <span class="flex items-center px-3 text-zinc-500 dark:text-zinc-400 text-sm">+90</span>
-                    <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" inputmode="numeric" autocomplete="tel-national"
-                           class="min-h-[44px] flex-1 px-4 py-3 bg-transparent border-0 focus:outline-none focus:ring-0 text-zinc-900 dark:text-white @error('phone') ring-2 ring-red-500 @enderror" placeholder="+90 532 111 22 33" data-phone-mask>
-                </div>
-                @error('phone')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
-
-            <div id="register-company-wrap" class="{{ $defaultRole === 'nakliyeci' ? '' : 'hidden' }}">
-                <label for="company_name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Firma adı *</label>
-                <input id="company_name" type="text" name="company_name" value="{{ old('company_name') }}" {{ $defaultRole === 'nakliyeci' ? 'required' : '' }}
-                       class="input-touch @error('company_name') border-red-500 @enderror" placeholder="Nakliye firmanızın adı">
-                @error('company_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <label for="password" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Şifreniz *</label>
-                <div class="flex gap-2 flex-wrap items-stretch">
-                    <div class="relative flex-1 min-w-[180px]">
-                        <input id="password" type="password" name="password" required
-                               class="input-touch w-full pr-12 @error('password') border-red-500 @enderror" placeholder="En az 8 karakter">
-                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" aria-label="Şifreyi göster" data-password-toggle="password" title="Şifreyi göster">
-                            <svg class="w-5 h-5 password-eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                            <svg class="w-5 h-5 password-eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-                        </button>
-                    </div>
-                    <button type="button" id="register-generate-password" class="shrink-0 px-4 py-3 rounded-xl text-sm font-medium bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/30 whitespace-nowrap">Otomatik oluştur</button>
-                </div>
-                @error('password')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <label for="password_confirmation" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Şifre (tekrar) *</label>
+                <label for="password" class="block font-medium mb-1.5">Şifre</label>
                 <div class="relative">
-                    <input id="password_confirmation" type="password" name="password_confirmation" required
-                           class="input-touch pr-12" placeholder="Şifrenizi tekrar girin">
-                    <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" aria-label="Şifreyi göster" data-password-toggle="password_confirmation" title="Şifreyi göster">
-                        <svg class="w-5 h-5 password-eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                        <svg class="w-5 h-5 password-eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-                    </button>
+                    <input id="password" type="password" name="password" required autocomplete="new-password" aria-describedby="sifre-kural" class="input-touch !pr-24">
+                    <button type="button" id="sifre-goster" class="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[44px] px-3.5 rounded-lg font-medium text-emerald-700 dark:text-emerald-300" aria-pressed="false">Göster</button>
                 </div>
+                <ul id="sifre-kural" class="np-rules mt-3">
+                    <li data-kural="uzun">En az 8 karakter</li><li data-kural="harf">Bir harf</li><li data-kural="rakam">Bir rakam</li>
+                </ul>
+                @error('password')<p class="np-err">{{ $message }}</p>@enderror
             </div>
-
             @if(config('services.turnstile.site_key'))
                 <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
             @endif
-            <button type="submit" class="btn-primary w-full gap-2">
-                Kayıt ol
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7-7 7"/></svg>
-            </button>
+            <button type="submit" class="np-herobtn w-full !mt-7">Hesabımı aç</button>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">E-postanıza bir doğrulama bağlantısı göndereceğiz. Bilgilerinizi nasıl kullandığımız <a href="{{ route('kvkk.aydinlatma') }}" target="_blank" rel="noopener" class="underline underline-offset-4">aydınlatma metninde</a>.</p>
         </form>
     </div>
-
-    <p class="mt-6 text-center text-sm text-zinc-500">
-        Zaten hesabınız var mı? <a href="{{ route('login') }}" class="link-muted">Giriş yapın</a>
-    </p>
-</div>
+</main>
 
 @push('scripts')
 @if(config('services.turnstile.site_key'))
@@ -123,114 +88,26 @@
 @endif
 <script>
 (function() {
-    var formRole = document.getElementById('form-role');
-    var tabs = document.querySelectorAll('.register-role-tab');
-    if (!formRole || !tabs.length) return;
-
-    var descEl = document.getElementById('register-desc');
-    var titleEl = document.getElementById('register-title');
-    var companyWrap = document.getElementById('register-company-wrap');
-    var companyInput = document.getElementById('company_name');
-    function setActiveRole(role) {
-        formRole.value = role;
-        if (descEl && descEl.getAttribute('data-' + role)) {
-            descEl.textContent = descEl.getAttribute('data-' + role);
-        }
-        if (titleEl && titleEl.getAttribute('data-' + role)) {
-            titleEl.textContent = titleEl.getAttribute('data-' + role);
-        }
-        if (companyWrap && companyInput) {
-            var isNakliyeci = role === 'nakliyeci';
-            companyWrap.classList.toggle('hidden', !isNakliyeci);
-            companyInput.required = isNakliyeci;
-        }
-        tabs.forEach(function(t) {
-            var isActive = t.getAttribute('data-role') === role;
-            t.setAttribute('aria-selected', isActive ? 'true' : 'false');
-            t.setAttribute('tabindex', isActive ? 0 : -1);
-            if (isActive) {
-                t.classList.remove('text-zinc-600', 'dark:text-zinc-400');
-                t.classList.add('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
-            } else {
-                t.classList.remove('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
-                t.classList.add('text-zinc-600', 'dark:text-zinc-400');
-            }
-        });
-    }
-
-    tabs.forEach(function(tab) {
-        tab.addEventListener('click', function() {
-            setActiveRole(this.getAttribute('data-role'));
-        });
-        tab.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveRole(this.getAttribute('data-role'));
-            }
-        });
+    const root = document.querySelector('.np-reg');
+    const firma = document.getElementById('company_name');
+    const sifre = document.getElementById('password');
+    const goster = document.getElementById('sifre-goster');
+    const rolSec = () => {
+        const rol = root.querySelector('input[name="role"]:checked').value;
+        root.dataset.rol = rol;
+        firma.required = rol === 'nakliyeci';
+        firma.disabled = rol !== 'nakliyeci';
+    };
+    root.querySelectorAll('input[name="role"]').forEach((r) => r.addEventListener('change', rolSec));
+    rolSec();
+    goster.addEventListener('click', () => {
+        const acik = sifre.type === 'password';
+        sifre.type = acik ? 'text' : 'password';
+        goster.textContent = acik ? 'Gizle' : 'Göster';
+        goster.setAttribute('aria-pressed', acik);
     });
-
-    document.querySelectorAll('[data-password-toggle]').forEach(function(btn) {
-        var inputId = btn.getAttribute('data-password-toggle');
-        var input = document.getElementById(inputId);
-        var openEye = btn.querySelector('.password-eye-open');
-        var closedEye = btn.querySelector('.password-eye-closed');
-        if (!input || !openEye || !closedEye) return;
-        btn.addEventListener('click', function() {
-            var isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            openEye.classList.toggle('hidden', isPassword);
-            closedEye.classList.toggle('hidden', !isPassword);
-            btn.setAttribute('aria-label', isPassword ? 'Şifreyi gizle' : 'Şifreyi göster');
-            btn.setAttribute('title', isPassword ? 'Şifreyi gizle' : 'Şifreyi göster');
-        });
-    });
-
-    var genPwBtn = document.getElementById('register-generate-password');
-    var pwInput = document.getElementById('password');
-    var pwConfInput = document.getElementById('password_confirmation');
-    if (genPwBtn && pwInput && pwConfInput) {
-        function randomPassword(length) {
-            length = length || 14;
-            var charset = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%';
-            var result = '';
-            for (var i = 0; i < length; i++) {
-                result += charset.charAt(Math.floor(Math.random() * charset.length));
-            }
-            return result;
-        }
-        genPwBtn.addEventListener('click', function() {
-            var p = randomPassword(14);
-            pwInput.value = p;
-            pwConfInput.value = p;
-            pwInput.type = 'text';
-            pwConfInput.type = 'text';
-            setTimeout(function() {
-                pwInput.type = 'password';
-                pwConfInput.type = 'password';
-            }, 3000);
-        });
-    }
-
-    var form = document.getElementById('register-form');
-    if (form) {
-        form.addEventListener('submit', function() {
-            var first = document.getElementById('first_name');
-            var last = document.getElementById('last_name');
-            if (first && last) {
-                var firstVal = first.value.trim();
-                var lastVal = last.value.trim();
-                var nameInput = form.querySelector('input[name="name"]');
-                if (!nameInput) {
-                    nameInput = document.createElement('input');
-                    nameInput.type = 'hidden';
-                    nameInput.name = 'name';
-                    form.appendChild(nameInput);
-                }
-                nameInput.value = (firstVal + ' ' + lastVal).trim() || firstVal || lastVal;
-            }
-        });
-    }
+    const kurallar = { uzun: (v) => v.length >= 8, harf: (v) => /\p{L}/u.test(v), rakam: (v) => /\d/.test(v) };
+    sifre.addEventListener('input', () => Object.entries(kurallar).forEach(([k, f]) => document.querySelector('[data-kural="' + k + '"]').classList.toggle('is-ok', f(sifre.value))));
 })();
 </script>
 @endpush

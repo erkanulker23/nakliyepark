@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Company;
 use App\Models\Ihale;
 use App\Models\Setting;
 use App\Models\YukIlani;
@@ -58,7 +59,12 @@ class DefterController extends Controller
             ->take(3)
             ->get(['id', 'slug', 'from_city', 'to_city', 'move_date', 'volume_m3']);
 
+        // Sağ sütun: her sayfa açılışında rastgele Gold firmalar, rastgele sırayla
+        $goldFirmalar = Company::approved()->whereNotNull('package')->where('package', '!=', '')
+            ->withCount('reviews')->withAvg('reviews', 'rating')->inRandomOrder()->take(4)->get();
+
         return view('defter.index', [
+            'goldFirmalar' => $goldFirmalar,
             'ilanlar' => $ilanlar,
             'sonIhaleler' => $sonIhaleler,
             'popularCities' => self::POPULAR_CITIES,

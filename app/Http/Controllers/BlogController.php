@@ -17,7 +17,7 @@ class BlogController extends Controller
         $selectedCategory = request('category');
         $searchQuery = request('q', '');
 
-        $posts = BlogPost::whereNotNull('published_at')
+        $posts = BlogPost::published()
             ->with('category')
             ->when($selectedCategory, fn ($q) => $q->whereHas('category', fn ($cq) => $cq->where('slug', $selectedCategory)))
             ->when($searchQuery !== '', function ($q) use ($searchQuery) {
@@ -39,13 +39,15 @@ class BlogController extends Controller
         if (Setting::get('show_blog_page', '1') !== '1') {
             abort(404);
         }
-        $post = BlogPost::where('slug', $slug)->whereNotNull('published_at')->with('category')->firstOrFail();
+        $post = BlogPost::where('slug', $slug)->published()->with('category')->firstOrFail();
         $post->increment('view_count');
-        $otherPosts = BlogPost::whereNotNull('published_at')
+        $otherPosts = BlogPost::published()
             ->where('id', '!=', $post->id)
+            ->when($post->category_id, fn ($q) => $q->orderByRaw('category_id = ? DESC', [$post->category_id]))
             ->orderByDesc('published_at')
-            ->limit(8)
-            ->get(['id', 'title', 'slug', 'excerpt', 'image', 'published_at']);
+            ->limit(3)
+            ->with('category')
+            ->get(['id', 'category_id', 'title', 'slug', 'excerpt', 'content', 'image', 'published_at']);
         return view('blog.show', compact('post', 'otherPosts'));
     }
 }

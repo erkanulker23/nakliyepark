@@ -5,7 +5,10 @@ use App\Models\User;
 use App\Services\CompanyLogoProcessor;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -84,3 +87,34 @@ Artisan::command('companies:reprocess-logos', function (): void {
     }
     $this->info("Logolar işlendi: {$done} başarılı, {$fail} atlandı/hata.");
 })->purpose('Tüm firma logolarını yeniden işler (şeffaf PNG/WebP beyaz arka plan)');
+
+Artisan::command('app:harden', function (): void {
+    // 1) Eski evrakları herkese açık diskten özel diske taşı
+    $moved = 0;
+    foreach (\App\Models\CompanyDocument::all() as $doc) {
+        $public = Storage::disk('public');
+        if ($doc->file_path && $public->exists($doc->file_path)) {
+            $private = Storage::disk(\App\Models\CompanyDocument::DISK);
+            if ($private->put($doc->file_path, $public->get($doc->file_path)) && $private->size($doc->file_path) === $public->size($doc->file_path)) {
+                $public->delete($doc->file_path);
+                $moved++;
+            }
+        }
+    }
+    $this->info("Özel alana taşınan evrak: {$moved}");
+
+    // 2) Düz metin duran gizli ayarları şifrele
+    $encrypted = 0;
+    foreach (Setting::query()->whereIn('key', Setting::SECRET_KEYS)->get() as $row) {
+        if ($row->value !== null && $row->value !== '' && ! str_starts_with($row->value, 'enc:')) {
+            Setting::set($row->key, $row->value, $row->group ?: 'general');
+            $encrypted++;
+        }
+    }
+    $this->info("Şifrelenen ayar: {$encrypted}");
+})->purpose('Evrakları özel diske taşır, gizli ayarları şifreler (tekrar çalıştırılabilir)');
+
+// Kuyruktaki e-posta ve bildirimleri gönderir. Sunucuda tek gereken: dakikada bir "php artisan schedule:run".
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3 --backoff=60')->everyMinute()->withoutOverlapping(5)->runInBackground();
+Schedule::command('queue:prune-failed --hours=720')->daily();
+Schedule::command('auth:clear-resets')->daily();

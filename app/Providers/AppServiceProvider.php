@@ -59,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
                     'header_unread_count' => \App\Models\AdminNotification::whereNull('read_at')->count(),
                     'pending_companies_count' => \App\Models\Company::whereNull('approved_at')->count(),
                     'pending_ihaleler_count' => \App\Models\Ihale::where('status', 'pending')->count(),
+                    'open_disputes_count' => \App\Models\Dispute::whereIn('status', ['open', 'admin_review'])->count(),
                     'teklif_pending_count' => \App\Models\Teklif::whereNotNull('pending_amount')->count(),
                 ]);
                 return;

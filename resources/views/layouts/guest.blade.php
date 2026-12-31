@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5, user-scalable=yes">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#0b719e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
@@ -23,16 +23,12 @@
     @else
         <link rel="icon" href="{{ asset('icons/icon-192.png') }}">
     @endif
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet"></noscript>
     @include('layouts.partials.structured-data')
     @if(!empty($adsense_meta_tag ?? null)){!! $adsense_meta_tag !!}@endif
     @if(!empty($adsense_code_snippet ?? null)){!! $adsense_code_snippet !!}@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
-    <script>(function(){var s=localStorage.getItem('site-theme');if(s==='dark')document.documentElement.classList.add('dark');else if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark');})();</script>
+    <script>(function(){var s=localStorage.getItem('site-theme');if(s==='dark')document.documentElement.classList.add('dark');else if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.remove('dark');})();</script>
 </head>
 <body class="min-h-screen bg-[#fafafa] dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 antialiased font-sans safe-top safe-bottom flex flex-col">
     <div class="fixed top-4 right-4 z-50">
@@ -41,6 +37,7 @@
             <svg id="theme-icon-dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
     </div>
+    @hasSection('full')@yield('full')@else
     <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
         <a href="{{ url('/') }}" class="site-brand flex items-center gap-2.5 mb-8 shrink-0">
             @if(!empty($site_logo_url ?? null) || !empty($site_logo_dark_url ?? null))
@@ -53,17 +50,15 @@
                     <img src="{{ $site_logo_url }}" alt="{{ $site_meta_title ?? 'NakliyePark' }}" class="h-11 w-auto max-w-[200px] object-contain hidden dark:block">
                 @endif
             @else
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold text-base">N</span>
-                <span class="font-semibold text-zinc-900 dark:text-white text-lg">NakliyePark</span>
-            @endif
-            @if(config('app.beta', true))
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">Beta</span>
+                
+                <span class="text-2xl tracking-tight text-zinc-800 dark:text-white">nakliye<strong class="font-bold text-emerald-600 dark:text-emerald-400">park</strong></span>
             @endif
         </a>
         @yield('content')
     </main>
+    @endif
     @include('partials.feedback-widget')
     @stack('scripts')
-    <script>(function(){var t=document.getElementById('theme-toggle'),il=document.getElementById('theme-icon-light'),id=document.getElementById('theme-icon-dark');function isD(){return document.documentElement.classList.contains('dark');}function setD(e){if(e){document.documentElement.classList.add('dark');if(il)il.classList.remove('hidden');if(id)id.classList.add('hidden');localStorage.setItem('site-theme','dark');}else{document.documentElement.classList.remove('dark');if(il)il.classList.add('hidden');if(id)id.classList.remove('hidden');localStorage.setItem('site-theme','light');}}var s=localStorage.getItem('site-theme');if(s==='dark')setD(true);else if(s==='light')setD(false);else setD(true);t&&t.addEventListener('click',function(){setD(!isD());});})();</script>
+    <script>(function(){var t=document.getElementById('theme-toggle'),il=document.getElementById('theme-icon-light'),id=document.getElementById('theme-icon-dark');function isD(){return document.documentElement.classList.contains('dark');}function setD(e){if(e){document.documentElement.classList.add('dark');if(il)il.classList.remove('hidden');if(id)id.classList.add('hidden');localStorage.setItem('site-theme','dark');}else{document.documentElement.classList.remove('dark');if(il)il.classList.add('hidden');if(id)id.classList.remove('hidden');localStorage.setItem('site-theme','light');}}var s=localStorage.getItem('site-theme');if(s==='dark')setD(true);else if(s==='light')setD(false);else setD(false);t&&t.addEventListener('click',function(){setD(!isD());});})();</script>
 </body>
 </html>

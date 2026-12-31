@@ -10,8 +10,8 @@
   --panel-border: #e2e8f0;
   --panel-text: #1e293b;
   --panel-text-muted: #64748b;
-  --panel-primary: #059669;
-  --panel-primary-soft: #d1fae5;
+  --panel-primary: #0b719e;
+  --panel-primary-soft: #d9edf6;
   --panel-radius: 1rem;
   --panel-radius-lg: 1.25rem;
   --panel-shadow: 0 1px 3px rgba(0,0,0,0.06);
@@ -30,7 +30,7 @@
   --panel-border: #334155;
   --panel-text: #f1f5f9;
   --panel-text-muted: #94a3b8;
-  --panel-primary-soft: rgba(16, 185, 129, 0.2);
+  --panel-primary-soft: rgba(21, 135, 182, 0.2);
   --panel-shadow: 0 1px 3px rgba(0,0,0,0.2);
   --panel-shadow-md: 0 4px 12px rgba(0,0,0,0.25);
 }
@@ -130,15 +130,15 @@
 }
 .panel-badge-approved,
 .panel-badge-success {
-  background: #d1fae5;
-  color: #065f46;
+  background: #d9edf6;
+  color: #0c4d6c;
 }
 .dark .panel-badge-approved,
 .dark .panel-badge-success,
 .admin-dark .panel-badge-approved,
 .admin-dark .panel-badge-success {
-  background: rgba(16, 185, 129, 0.25);
-  color: #6ee7b7;
+  background: rgba(21, 135, 182, 0.25);
+  color: #7fc1de;
 }
 .panel-badge-rejected,
 .panel-badge-error {
@@ -230,7 +230,7 @@
   font-weight: 700;
 }
 .panel-bottom-nav-item.cta:hover {
-  background: #047857;
+  background: #0a5d83;
   color: #fff;
 }
 .panel-bottom-nav-item.cta svg {
@@ -330,7 +330,7 @@
   background: var(--panel-primary);
   color: #fff;
   border: none;
-  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.4);
+  box-shadow: 0 4px 20px rgba(21, 135, 182, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -340,7 +340,7 @@
 }
 .panel-fab:hover {
   transform: scale(1.05);
-  box-shadow: 0 6px 24px rgba(5, 150, 105, 0.45);
+  box-shadow: 0 6px 24px rgba(21, 135, 182, 0.45);
   color: #fff;
 }
 .panel-fab:active {

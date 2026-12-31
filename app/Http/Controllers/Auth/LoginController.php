@@ -6,14 +6,46 @@ use App\Http\Controllers\Controller;
 use App\Models\BlockedEmail;
 use App\Models\BlockedIp;
 use App\Models\BlockedPhone;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
+    /** Hesabın var olup olmadığını ele vermemek için tüm başarısız girişlerde aynı mesaj. */
+    private const INVALID_CREDENTIALS = 'Girdiğiniz e-posta veya şifre hatalı.';
+
+    /** Hesap başına deneme sınırı: farklı IP'lerden yapılan şifre denemelerini de durdurur. */
+    private function attemptOrFail(Request $request, string $logMessage): void
+    {
+        $email = Str::lower($request->string('email')->trim()->value());
+        $limits = ['login:'.sha1($email.'|'.$request->ip()) => 5, 'login:'.sha1($email) => 30];
+
+        foreach ($limits as $key => $max) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                throw ValidationException::withMessages([
+                    'email' => ['Çok fazla deneme yapıldı. '.max(1, (int) ceil(RateLimiter::availableIn($key) / 60)).' dakika sonra tekrar deneyin.'],
+                ]);
+            }
+        }
+
+        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            RateLimiter::clear(array_key_first($limits));
+
+            return;
+        }
+
+        foreach (array_keys($limits) as $key) {
+            RateLimiter::hit($key, 900);
+        }
+        Log::warning($logMessage, ['email' => $email, 'ip' => $request->ip(), 'user_agent' => Str::limit((string) $request->userAgent(), 200)]);
+
+        throw ValidationException::withMessages(['email' => [self::INVALID_CREDENTIALS]]);
+    }
+
     public function showLoginForm(Request $request)
     {
         // CSRF token'ı yenile - form açıldığında fresh token olsun
@@ -58,27 +90,7 @@ class LoginController extends Controller
             ]);
         }
 
-        $userByEmail = User::where('email', $request->email)->first();
-        if (! $userByEmail) {
-            Log::warning('Failed login attempt (email not found)', [
-                'email' => $request->email,
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-            throw ValidationException::withMessages([
-                'email' => ['Bu e-posta adresi ile kayıtlı hesap bulunamadı. Lütfen e-posta adresinizi kontrol edin veya kayıt olun.'],
-            ]);
-        }
-        if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-            Log::warning('Failed login attempt (wrong password)', [
-                'email' => $request->email,
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-            throw ValidationException::withMessages([
-                'password' => ['Girilen şifre hatalı. Şifrenizi kontrol edin veya şifremi unuttum ile sıfırlayın.'],
-            ]);
-        }
+        $this->attemptOrFail($request, 'Failed login attempt');
 
         $user = Auth::user();
 
@@ -88,7 +100,7 @@ class LoginController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             throw ValidationException::withMessages([
-                'email' => ['Girdiğiniz e-posta veya şifre hatalı.'],
+                'email' => [self::INVALID_CREDENTIALS],
             ]);
         }
 
@@ -143,27 +155,7 @@ class LoginController extends Controller
             ]);
         }
 
-        $user = User::where('email', $request->email)->first();
-
-        if (! $user) {
-            Log::warning('Admin login failed (unknown email)', [
-                'email' => $request->email,
-                'ip' => $request->ip(),
-            ]);
-            throw ValidationException::withMessages([
-                'email' => ['Bu e-posta adresi ile kayıtlı kullanıcı bulunamadı.'],
-            ]);
-        }
-
-        if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-            Log::warning('Admin login failed (wrong password)', [
-                'email' => $request->email,
-                'ip' => $request->ip(),
-            ]);
-            throw ValidationException::withMessages([
-                'password' => ['Şifre hatalı.'],
-            ]);
-        }
+        $this->attemptOrFail($request, 'Admin login failed');
 
         $user = Auth::user();
 
@@ -181,7 +173,7 @@ class LoginController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             throw ValidationException::withMessages([
-                'email' => ['Bu sayfa sadece yöneticiler içindir. Müşteri veya nakliyeci girişi için ana giriş sayfasını kullanın.'],
+                'email' => [self::INVALID_CREDENTIALS],
             ]);
         }
 
