@@ -5,8 +5,6 @@
 
 @section('content')
 @php
-    $kullanici = auth()->user();
-    $yazabilir = $kullanici?->isNakliyeci() && $kullanici->company?->isApproved();
     $filtreli = request()->hasAny(['nereden', 'nereye', 'tarih', 'ara']);
     $reklamlar = \App\Models\AdZone::getForPagePosition('defter', 'sidebar', 5);
 @endphp
@@ -15,17 +13,7 @@
         <div class="max-w-2xl">
             <h1 class="np-display np-rise">Nakliyat defteri</h1>
             <p class="mt-4 text-lg text-emerald-100 np-rise" style="--n:1">Yükü olan da boş dönen de buraya yazar. İlanı görün, firmaya hemen yanıt verin.</p>
-            <div class="mt-7 np-rise" style="--n:2">
-                @if($yazabilir)
-                    <button type="button" id="defter-yaz-open" class="btn-touch bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] px-8 text-lg" aria-haspopup="dialog" aria-expanded="false">Deftere yaz</button>
-                @elseif($kullanici?->isNakliyeci())
-                    <a href="{{ route('nakliyeci.company.edit') }}" class="btn-touch bg-white text-zinc-900 min-h-[56px] px-8 text-lg">Firma bilgilerimi tamamla</a>
-                    <p class="mt-3 text-emerald-200">Firmanız onaylanınca deftere yazabilirsiniz.</p>
-                @elseif(! $kullanici)
-                    <a href="{{ route('login') }}" class="btn-touch bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] px-8 text-lg">Giriş yap, deftere yaz</a>
-                    <a href="{{ route('register', ['role' => 'nakliyeci']) }}" class="btn-touch bg-white/10 text-white hover:bg-white/20 min-h-[56px] px-8 text-lg sm:ml-2 mt-3 sm:mt-0">Firma kaydı aç</a>
-                @endif
-            </div>
+            <a href="#yaz" class="btn-touch mt-7 bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] px-8 text-lg np-rise" style="--n:2">Deftere yaz</a>
         </div>
         <dl class="flex gap-8 sm:gap-12 np-rise" style="--n:2">
             @foreach(['Bugün' => $todayCount, 'Bu hafta' => $weekCount, 'Toplam ilan' => $totalCount] as $ad => $sayi)
@@ -54,6 +42,7 @@
 
     <div class="mt-8 grid lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem] gap-8 xl:gap-12 items-start">
         <div class="min-w-0 space-y-4">
+            @include('defter.partials.yaz')
             @forelse($ilanlar as $ilan)
                 @php $gold = $ilan->company->hasPackage(); @endphp
                 <article class="np-ledger {{ $gold ? 'np-hat--'.$ilan->company->paketDuzeyi() : '' }}">
@@ -137,7 +126,7 @@
                 </section>
             @endif
             <a href="{{ route('contact.index', ['konu' => 'Reklam']) }}" class="np-adslot group">
-                @include('partials.art', ['name' => 'kamyon', 'class' => 'w-56'])
+                @include('partials.art', ['name' => 'office', 'class' => 'w-16'])
                 <span class="block text-xl font-semibold tracking-tight mt-3">Reklamınız burada olsun</span>
                 <span class="block mt-1 text-zinc-700 dark:text-zinc-300">Defteri açan nakliyecilere görünün. Bize yazın.</span>
             </a>
@@ -152,131 +141,4 @@
     </div>
 </div>
 
-{{-- Modal: Deftere yaz (sadece onaylı nakliyeci) --}}
-@auth
-    @if(auth()->user()->isNakliyeci() && auth()->user()->company?->isApproved())
-        <div id="defter-yaz-modal" class="fixed inset-0 z-[200] hidden" role="dialog" aria-modal="true" aria-labelledby="defter-yaz-modal-title">
-            <div class="absolute inset-0 bg-zinc-900/60 dark:bg-zinc-950/70 backdrop-blur-sm" id="defter-yaz-overlay"></div>
-            <div class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[90vh] overflow-y-auto mx-4 z-10">
-                <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-6">
-                    <div class="flex items-center justify-between gap-4 mb-5">
-                        <h2 id="defter-yaz-modal-title" class="text-lg font-semibold text-zinc-900 dark:text-white">Deftere yaz</h2>
-                        <button type="button" id="defter-yaz-close" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 dark:text-zinc-400" aria-label="Kapat">&times;</button>
-                    </div>
-                    <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-5">Yük veya boş dönüş ilanınızı paylaşın. İlan defter sayfasında listelenir.</p>
-                    <form method="POST" action="{{ route('nakliyeci.ledger.store') }}" class="space-y-4">
-                        @csrf
-                        <input type="hidden" name="redirect_to" value="defter">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="defter-from_city" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Nereden (il) *</label>
-                                <select id="defter-from_city" name="from_city" required class="input-touch py-2.5 text-sm" data-old="{{ old('from_city') }}">
-                                    <option value="">İl seçin</option>
-                                </select>
-                                @error('from_city')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label for="defter-to_city" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Nereye (il) *</label>
-                                <select id="defter-to_city" name="to_city" required class="input-touch py-2.5 text-sm" data-old="{{ old('to_city') }}">
-                                    <option value="">İl seçin</option>
-                                </select>
-                                @error('to_city')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
-                            </div>
-                        </div>
-                        <div>
-                            <label for="defter-description" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Açıklama</label>
-                            <textarea id="defter-description" name="description" rows="6" class="input-touch text-sm w-full min-h-[140px] resize-y" placeholder="Yük veya boş dönüşünüzü kısaca anlatın: nereden–nereye, tarih, hacim, yük tipi, araç tipi veya iletişim bilgisi gibi detayları yazabilirsiniz." maxlength="2000">{{ old('description') }}</textarea>
-                            @error('description')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
-                        </div>
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <button type="submit" class="btn-primary py-2.5 px-5 text-sm">Deftere yaz</button>
-                            <button type="button" id="defter-yaz-close-2" class="btn-secondary py-2.5 px-5 text-sm">İptal</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <script>
-        (function() {
-            var modal = document.getElementById('defter-yaz-modal');
-            var openBtn = document.getElementById('defter-yaz-open');
-            var overlay = document.getElementById('defter-yaz-overlay');
-            var closeBtn = document.getElementById('defter-yaz-close');
-            var closeBtn2 = document.getElementById('defter-yaz-close-2');
-            var fromSelect = document.getElementById('defter-from_city');
-            var toSelect = document.getElementById('defter-to_city');
-            var provincesLoaded = false;
-            var provincesApiUrl = '{{ route("api.turkey.provinces") }}';
-
-            function fillSelectWithProvinces(select, data) {
-                if (!select) return;
-                while (select.options.length > 1) select.removeChild(select.lastChild);
-                (data || []).forEach(function(p) {
-                    var opt = document.createElement('option');
-                    opt.value = p.name;
-                    opt.textContent = p.name;
-                    select.appendChild(opt);
-                });
-                var oldVal = select.getAttribute('data-old');
-                if (oldVal) select.value = oldVal;
-            }
-
-            function loadProvincesAndFill() {
-                if (provincesLoaded) {
-                    if (fromSelect) fillSelectWithProvinces(fromSelect, window._defterProvinces || []);
-                    if (toSelect) fillSelectWithProvinces(toSelect, window._defterProvinces || []);
-                    return;
-                }
-                fetch(provincesApiUrl)
-                    .then(function(r) { return r.json(); })
-                    .then(function(res) {
-                        var data = res.data || [];
-                        window._defterProvinces = data;
-                        provincesLoaded = true;
-                        fillSelectWithProvinces(fromSelect, data);
-                        fillSelectWithProvinces(toSelect, data);
-                    })
-                    .catch(function() {
-                        if (fromSelect && fromSelect.options.length === 1) {
-                            var opt = document.createElement('option');
-                            opt.value = '';
-                            opt.textContent = 'İller yüklenemedi';
-                            fromSelect.appendChild(opt);
-                        }
-                        if (toSelect && toSelect.options.length === 1) {
-                            var opt = document.createElement('option');
-                            opt.value = '';
-                            opt.textContent = 'İller yüklenemedi';
-                            toSelect.appendChild(opt);
-                        }
-                    });
-            }
-
-            function openModal() {
-                if (!modal) return;
-                modal.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
-                if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
-                loadProvincesAndFill();
-            }
-            function closeModal() {
-                if (!modal) return;
-                modal.classList.add('hidden');
-                document.body.style.overflow = '';
-                if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
-            }
-            openBtn && openBtn.addEventListener('click', openModal);
-            overlay && overlay.addEventListener('click', closeModal);
-            closeBtn && closeBtn.addEventListener('click', closeModal);
-            closeBtn2 && closeBtn2.addEventListener('click', closeModal);
-            modal && modal.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') closeModal();
-            });
-            @if(old('from_city') !== null || old('to_city') !== null)
-            openModal();
-            @endif
-        })();
-        </script>
-    @endif
-@endauth
 @endsection

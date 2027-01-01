@@ -6,7 +6,7 @@
     }
 @endphp
 <section class="np-hero bg-emerald-950 text-white" id="np-stage">
-    <div class="np-wide relative pt-12 sm:pt-16 lg:pt-20">
+    <div class="np-wide relative pt-12 sm:pt-16 lg:pt-24 pb-14 sm:pb-20 lg:pb-28">
         <div class="np-hero-map">@include('partials.turkey-map', ['mode' => 'demo', 'routes' => $mapRoutes])</div>
         <div class="relative max-w-2xl">
             <h1 class="np-display np-rise">Taşınmanızı ihaleye açın, nakliyeciler fiyat versin</h1>
@@ -29,5 +29,4 @@
         </form>
         <p class="np-map-label relative mt-4 min-h-7 text-emerald-200" aria-live="polite" data-default="Üyelik gerekmez. Rotanızı seçin, haritada görün.">Üyelik gerekmez. Rotanızı seçin, haritada görün.</p>
     </div>
-    @include('partials.road', ['class' => 'text-emerald-900 mt-10 lg:mt-20'])
 </section>

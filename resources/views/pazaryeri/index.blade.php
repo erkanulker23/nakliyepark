@@ -5,14 +5,14 @@
 
 @section('content')
 @php $filtreli = request()->hasAny(['listing_type', 'vehicle_type', 'city']) && collect(request()->only(['listing_type', 'vehicle_type', 'city']))->filter()->isNotEmpty(); @endphp
-<section class="bg-kraft-200 text-zinc-900 overflow-hidden dark:bg-zinc-900 dark:text-white">
-    <div class="np-wide pt-12 sm:pt-16 grid lg:grid-cols-[minmax(0,1fr)_auto] items-end gap-8">
+<section class="relative bg-kraft-200 text-zinc-900 overflow-hidden dark:bg-zinc-900 dark:text-white">
+    @include('partials.imza', ['class' => 'np-imza--sag is-acik'])
+    <div class="np-wide relative pt-12 sm:pt-16 grid lg:grid-cols-[minmax(0,1fr)_auto] items-end gap-8">
         <div class="pb-24 sm:pb-28">
             <h1 class="np-display np-rise">Nakliye araçları pazarı</h1>
             <p class="mt-4 max-w-xl text-lg np-rise" style="--n:1">Kamyonunuzu satın, kiraya verin ya da yenisini bulun. İlanları nakliyeciler verir.</p>
             @if(auth()->user()?->isNakliyeci() && Route::has('nakliyeci.pazaryeri.create'))<a href="{{ route('nakliyeci.pazaryeri.create') }}" class="btn-primary min-h-[52px] px-7 mt-6">İlan ver</a>@elseif(auth()->guest())<a href="{{ route('register', ['role' => 'nakliyeci']) }}" class="btn-touch bg-zinc-900 text-white hover:bg-black min-h-[52px] px-7 mt-6">Aracımı ilana koy</a>@endif
         </div>
-        <div class="hidden lg:block np-park" aria-hidden="true">@include('partials.art', ['name' => 'kamyon', 'class' => 'w-[38rem]'])</div>
     </div>
 </section>
 <div class="np-wide -mt-14 relative pb-20">
@@ -27,7 +27,7 @@
     </form>
     <div class="mt-8 mb-5 flex items-center justify-between min-h-[44px]"><p class="text-xl font-semibold tracking-tight">{{ $listings->total() }} araç ilanı</p>@if($filtreli)<a href="{{ route('pazaryeri.index') }}" class="np-link">Filtreleri temizle</a>@endif</div>
     @if($listings->isEmpty())
-        <div class="rounded-3xl bg-kraft-50 dark:bg-zinc-900 p-8 sm:p-14 flex flex-wrap items-center gap-10">@include('partials.art', ['name' => 'kamyon', 'class' => 'w-80'])<div><h2 class="np-h2">{{ $filtreli ? 'Bu aramaya uyan araç yok' : 'İlk araç ilanını siz verin' }}</h2><p class="np-lead mt-2">{{ $filtreli ? 'Başka bir araç tipi ya da şehir deneyin.' : 'Nakliyeci hesabıyla ilan vermek birkaç dakika sürer.' }}</p></div></div>
+        <div class="rounded-3xl bg-kraft-50 dark:bg-zinc-900 p-8 sm:p-14 flex flex-wrap items-center gap-10">@include('partials.art', ['name' => 'tir', 'class' => 'w-28'])<div><h2 class="np-h2">{{ $filtreli ? 'Bu aramaya uyan araç yok' : 'İlk araç ilanını siz verin' }}</h2><p class="np-lead mt-2">{{ $filtreli ? 'Başka bir araç tipi ya da şehir deneyin.' : 'Nakliyeci hesabıyla ilan vermek birkaç dakika sürer.' }}</p></div></div>
     @else
         <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5" data-stagger>
             @foreach($listings as $item)

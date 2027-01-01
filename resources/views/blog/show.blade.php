@@ -85,7 +85,7 @@
             </div>
         </div>
     </header>
-    <div class="np-wide"><div class="np-yazi__kapak np-rise {{ $post->image ? '' : 'is-cizim' }}" style="--n:3">@include('blog.partials.cover', ['post' => $post, 'eager' => true])@unless($post->image)@include('partials.art', ['name' => 'kamyon'])@endunless</div></div>
+    <div class="np-wide"><div class="np-yazi__kapak np-rise {{ $post->image ? '' : 'is-cizim' }}" style="--n:3">@include('blog.partials.cover', ['post' => $post, 'eager' => true])@unless($post->image)@include('partials.imza', ['class' => 'np-imza--kapak'])@endunless</div></div>
 
     <div class="np-wide np-yazi__govde {{ $basliklar ? 'has-icindekiler' : '' }}">
         @if($basliklar)
@@ -105,7 +105,7 @@
                 <h2>Taşınacak mısınız?</h2>
                 <p>İhale başlatın, onaylı firmalar size fiyat versin. Ücretsiz, üye olmanız gerekmez.</p>
                 <a href="{{ route('ihale.create') }}" class="btn-touch w-full bg-white text-zinc-900 hover:bg-emerald-50 min-h-[54px] mt-6">İhale başlat</a>
-                @include('partials.art', ['name' => 'kamyon', 'class' => 'np-yazi__kamyon'])
+                @include('partials.imza', ['class' => 'np-yazi__imza'])
             </div>
             <ul class="np-yazi__arac">
                 @foreach([['price', 'Tahmini fiyat', 'tools.price-estimator'], ['volume', 'Hacim hesaplama', 'tools.volume'], ['list', 'Kontrol listesi', 'tools.checklist']] as [$ikon, $ad, $rota])

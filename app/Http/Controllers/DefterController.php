@@ -21,6 +21,10 @@ class DefterController extends Controller
         if (Setting::get('show_defter_page', '1') !== '1') {
             abort(404);
         }
+        // "Giriş yap ve yaz": giriş sonrası yazma kutusuna döner
+        if ($request->boolean('yaz')) {
+            return auth()->guest() ? redirect()->guest(route('login')) : redirect()->to(route('defter.index').'#yaz');
+        }
         $query = YukIlani::with(['company', 'yanitlar.company'])
             ->where('yuk_ilanlari.status', 'active')
             ->join('companies', 'companies.id', '=', 'yuk_ilanlari.company_id')

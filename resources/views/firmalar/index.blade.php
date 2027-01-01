@@ -13,12 +13,12 @@
     [$goldlar, $digerleri] = $firmalar->partition(fn ($f) => $f->hasPackage());
     $filtreli = collect($filters)->filter()->isNotEmpty();
 @endphp
-<section class="bg-emerald-950 text-white overflow-hidden">
+<section class="relative bg-emerald-950 text-white overflow-hidden">
+    @include('partials.imza', ['class' => 'np-imza--sag'])
     <div class="np-wide pt-12 sm:pt-16 pb-24 sm:pb-28 relative">
         <h1 class="np-display max-w-4xl np-rise">{{ $sadeceSehir ? $sehir.' nakliye firmaları' : 'Nakliye firmanızı seçin' }}</h1>
         <p class="mt-4 max-w-xl text-lg text-emerald-100 np-rise" style="--n:1">Listedeki her firma tarafımızca onaylandı. Yorumlarını okuyun, beğendiğinizden doğrudan teklif isteyin.</p>
         <a href="{{ route('firmalar.map') }}" class="btn-touch mt-6 bg-white/10 hover:bg-white/20 text-white min-h-[48px] np-rise" style="--n:2">Haritada göster</a>
-        <div class="hidden xl:block absolute right-12 bottom-12 np-floaty">@include('partials.art', ['name' => 'kamyon', 'class' => 'w-[34rem]'])</div>
     </div>
 </section>
 <div class="np-wide -mt-14 relative pb-20">
@@ -42,18 +42,14 @@
     @endif
 
     @if($goldlar->isNotEmpty())
-        <section class="mt-14" aria-labelledby="gold-baslik">
-            <h2 id="gold-baslik" class="np-h1">Öne çıkan firmalar</h2>
-            <p class="np-lead mt-3">Ücretli üyeliği olan firmalar. Sıra, üyelik paketine göredir.</p>
-            @foreach(['kurumsal', 'profesyonel', 'baslangic'] as $duzey)
-                @php $grup = $goldlar->filter(fn ($f) => $f->paketDuzeyi() === $duzey); @endphp
-                @if($grup->isNotEmpty())<div class="np-golds np-golds--{{ $duzey }} mt-6" data-stagger>@foreach($grup as $firma)@include('firmalar.partials.gold-card')@endforeach</div>@endif
-            @endforeach
+        <section class="mt-10" aria-labelledby="gold-baslik">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h2 id="gold-baslik" class="np-h2">Öne çıkan firmalar</h2><p class="text-zinc-600 dark:text-zinc-400">Ücretli üyeliği olan firmalar</p></div>
+            <div class="np-golds mt-5" data-stagger>@foreach($goldlar as $firma)@include('firmalar.partials.gold-card')@endforeach</div>
         </section>
     @endif
 
     @if($digerleri->isNotEmpty())
-        <section class="mt-16" aria-labelledby="diger-baslik">
+        <section class="mt-12" aria-labelledby="diger-baslik">
             <h2 id="diger-baslik" class="np-h2">{{ $goldlar->isNotEmpty() ? 'Diğer onaylı firmalar' : 'Onaylı firmalar' }}</h2>
             <div class="mt-6 grid sm:grid-cols-2 xl:grid-cols-3 gap-4" data-stagger>
                 @foreach($digerleri as $firma)
@@ -71,12 +67,12 @@
     @endif
     @if($firmalar->hasPages())<div class="mt-10">{{ $firmalar->links() }}</div>@endif
 
-    <section class="mt-16 np-goldband">
+    <section class="mt-12 np-goldband">
         <div>
-            <h2 class="np-h1 !text-inherit">Firmanız burada, en üstte olsun</h2>
-            <p class="mt-3 text-lg max-w-xl">Üye paketi olan firmalar listede üstte çıkar, rozet taşır ve kartlarından doğrudan teklif alır.</p>
+            <h2 class="np-h2 !text-inherit">Firmanız burada, en üstte olsun</h2>
+            <p class="mt-2 max-w-xl">Üye paketi olan firmalar listede üstte çıkar, rozet taşır ve kartlarından doğrudan teklif alır.</p>
         </div>
-        <a href="{{ auth()->user()?->isNakliyeci() ? route('nakliyeci.paketler.index') : route('register', ['role' => 'nakliyeci']) }}" class="btn-touch bg-zinc-900 text-white hover:bg-black min-h-[56px] px-8 text-lg">{{ auth()->user()?->isNakliyeci() ? 'Paketleri gör' : 'Firmamı kaydet' }}</a>
+        <a href="{{ auth()->user()?->isNakliyeci() ? route('nakliyeci.paketler.index') : route('register', ['role' => 'nakliyeci']) }}" class="btn-touch bg-zinc-900 text-white hover:bg-black min-h-[52px] px-7">{{ auth()->user()?->isNakliyeci() ? 'Paketleri gör' : 'Firmamı kaydet' }}</a>
     </section>
 </div>
 @endsection

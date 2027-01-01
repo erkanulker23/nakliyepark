@@ -44,7 +44,6 @@
             <p class="text-emerald-200" id="sonuc-rota"></p>
             <p class="np-price !text-[4rem] sm:!text-[5.5rem]"><span id="sonuc-km">0</span> <small class="text-3xl tracking-normal">km</small></p>
             <p class="mt-2 text-lg text-emerald-100" id="sonuc-sure"></p>
-            <div class="np-calc__road" aria-hidden="true">@include('partials.art', ['name' => 'kamyon-yan', 'class' => 'w-52'])</div>
             <a href="{{ route('ihale.create') }}" id="sonuc-ihale" class="btn-touch mt-6 w-full bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] text-base">Bu yol için teklif al</a>
             <a href="{{ route('tools.price-estimator') }}" class="btn-touch mt-3 w-full bg-white/10 text-white hover:bg-white/20 min-h-[56px] text-base">Tahmini fiyatı gör</a>
         </div>

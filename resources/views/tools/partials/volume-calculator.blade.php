@@ -23,7 +23,7 @@
         <p class="text-emerald-200">Toplam hacim</p>
         <p class="np-price"><span id="vol-total">0</span> m³</p>
         <p class="mt-1 text-emerald-200"><span id="vol-total-count">0</span> eşya, <span id="vol-range">0 – 0</span> m³ arası</p>
-        <div class="np-load" id="vol-load" aria-hidden="true"><i></i>@include('partials.art', ['name' => 'kamyon-bos', 'class' => 'w-full'])</div>
+        <div class="np-load" id="vol-load" aria-hidden="true"><i></i></div>
         <p class="text-2xl font-semibold tracking-tight" id="vol-vehicle" aria-live="polite">Eşya ekleyin, kasa dolsun</p>
         <p class="mt-1 text-emerald-200 min-h-6" id="vol-fill"></p>
         <a href="{{ route('ihale.create') }}" class="btn-touch mt-6 w-full bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] text-base">Bu eşyalar için teklif al</a>

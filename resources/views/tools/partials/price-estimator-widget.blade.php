@@ -92,7 +92,6 @@
             <p class="np-price"><span id="price-display">0</span> ₺</p>
             <div id="price-details" class="np-sum mt-6 pt-6 border-t border-emerald-800"></div>
         </div>
-        <div class="np-calc__road" aria-hidden="true">@include('partials.art', ['name' => 'kamyon-yan', 'class' => 'w-52'])</div>
         <a href="{{ $ihaleCreateUrl }}" id="price-cta" @if($showEmbedLink && request()->routeIs('*.embed')) target="_blank" rel="noopener" @endif class="btn-touch mt-6 w-full bg-white text-zinc-900 hover:bg-emerald-50 min-h-[56px] text-base">Gerçek teklifleri al</a>
         <p class="mt-4 text-emerald-100 leading-relaxed">Bu rakam bir tahmindir. Kesin fiyatı ihale açınca firmalar verir.</p>
     </aside>

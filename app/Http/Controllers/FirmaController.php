@@ -14,7 +14,7 @@ class FirmaController extends Controller
         // Onaylı ve engelli olmayan tüm firmalar; paketli olanlar önce sıralanır
         $baseQuery = Company::whereNotNull('approved_at')->whereNull('blocked_at');
 
-        $query = (clone $baseQuery)->with(['user', 'approvedVehicleImages'])->withCount('reviews')->withAvg('reviews', 'rating');
+        $query = (clone $baseQuery)->with('user')->withCount('reviews')->withAvg('reviews', 'rating');
 
         if ($q = request('q')) {
             $q = trim($q);

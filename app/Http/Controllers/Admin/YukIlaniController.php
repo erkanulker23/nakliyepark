@@ -61,6 +61,9 @@ class YukIlaniController extends Controller
             'status' => 'required|in:active,inactive,draft',
         ]);
         YukIlani::create($data);
+        if ($request->input('redirect_to') === 'defter') {
+            return redirect()->route('defter.index')->with('success', 'Deftere yazıldı. İlan yayında.');
+        }
         return redirect()->route('admin.yuk-ilanlari.index')->with('success', 'Yük ilanı eklendi.');
     }
 

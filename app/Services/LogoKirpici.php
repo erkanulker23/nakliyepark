@@ -16,7 +16,12 @@ class LogoKirpici
     /** @return array{url:string, oran:float, zemin:string} oran: genişlik / yükseklik */
     public static function bilgi(string $yol): array
     {
-        $b = Cache::remember('logo-kirpik:v2:'.md5($yol), now()->addDays(30), fn () => self::hazirla($yol));
+        $anahtar = 'logo-kirpik:v2:'.md5($yol);
+        $b = Cache::remember($anahtar, now()->addDays(30), fn () => self::hazirla($yol));
+        if ($b[0] !== $yol && ! Storage::disk('public')->exists($b[0])) {
+            Cache::forget($anahtar); // Kırpılmış kopya silinmiş: özgün logoyu göster, sonraki açılışta yeniden üret
+            $b = [$yol, 1.0, '#ffffff'];
+        }
 
         return ['url' => asset('storage/'.$b[0]), 'oran' => $b[1], 'zemin' => $b[2]];
     }

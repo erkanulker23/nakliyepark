@@ -5,7 +5,6 @@
         ['Firmalar', 'firmalar.index', 'firmalar.*', $show_firmalar_page ?? true],
         ['Defter', 'defter.index', 'defter.*', $show_defter_page ?? true],
         ['Pazaryeri', 'pazaryeri.index', 'pazaryeri.*', $show_pazaryeri_page ?? true],
-        ['Blog', 'blog.index', 'blog.*', $show_blog_page ?? true],
     ], fn ($n) => $n[3]);
     $tools = array_filter([
         ['Tahmini fiyat', 'tools.price-estimator', true],
@@ -46,6 +45,7 @@
         </nav>
 
         <div class="flex items-center gap-1 sm:gap-2">
+            @if($show_blog_page ?? true)<a href="{{ route('blog.index') }}" class="hidden lg:inline-flex np-nav np-nav--ince" @if(request()->routeIs('blog.*')) aria-current="page" @endif>Blog</a>@endif
             <button type="button" id="theme-toggle" class="hidden lg:inline-flex np-nav cursor-pointer" aria-label="Açık veya koyu görünüm">
                 <svg id="theme-icon-light" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.4-6.4L17 7M7 17l-1.4 1.4m12.8 0L17 17M7 7L5.6 5.6M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                 <svg id="theme-icon-dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -84,6 +84,7 @@
                         <div class="np-rows border-t-0">
                             @foreach($nav as [$label, $route])<a href="{{ route($route) }}" class="flex items-center min-h-[56px] text-lg font-medium">{{ $label }}</a>@endforeach
                             <details class="np-faq"><summary class="text-lg">Hesaplama araçları</summary><div class="np-menu pb-3">@foreach($tools as [$label, $route])<a href="{{ route($route) }}" class="!px-0 !text-base">{{ $label }}</a>@endforeach</div></details>
+                            @if($show_blog_page ?? true)<a href="{{ route('blog.index') }}" class="flex items-center min-h-[56px] text-lg font-medium">Blog</a>@endif
                         </div>
                         <div class="mt-6 grid gap-3">
                             @guest

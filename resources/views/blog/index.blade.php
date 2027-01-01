@@ -8,8 +8,9 @@
 
 @section('content')
 @php $one = $posts->currentPage() === 1 && ! $selectedCategory && ($searchQuery ?? '') === '' ? $posts->first() : null; @endphp
-<section class="bg-kraft-100 dark:bg-zinc-900 overflow-hidden">
-    <div class="np-wide pt-12 sm:pt-16 grid lg:grid-cols-[minmax(0,1fr)_auto] gap-8 items-end">
+<section class="relative bg-kraft-100 dark:bg-zinc-900 overflow-hidden">
+    @include('partials.imza', ['class' => 'np-imza--sag is-acik'])
+    <div class="np-wide relative pt-12 sm:pt-16 grid lg:grid-cols-[minmax(0,1fr)_auto] gap-8 items-end">
         <div class="pb-12 sm:pb-16">
             <h1 class="np-display">{{ $buKategori->name ?? 'Taşınma rehberi' }}</h1>
             <p class="np-lead mt-4 max-w-xl !text-zinc-700 dark:!text-zinc-300">Fiyatlar, paketleme, firma seçimi. Her hafta yeni bir yazı.</p>
@@ -19,7 +20,6 @@
                 <button type="submit" class="btn-primary min-h-[56px] px-7 text-base">Ara</button>
             </form>
         </div>
-        <div class="hidden lg:flex items-end -mb-3">@include('partials.art', ['name' => 'kamyon', 'class' => 'w-[36rem]'])</div>
     </div>
 </section>
 <div class="np-wide pt-6 pb-20">

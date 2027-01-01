@@ -12,8 +12,9 @@
     ]);
 @endphp
 <div class="np-contact">
-    <section class="np-contact__side">
-        <div class="lg:sticky lg:top-28">
+    <section class="np-contact__side relative overflow-hidden">
+        @include('partials.imza', ['class' => 'np-imza--alt'])
+        <div class="relative">
             <h1 class="np-display np-rise">Bize yazın</h1>
             <p class="mt-4 text-lg text-emerald-100 max-w-md np-rise" style="--n:1">Sorunuz, şikâyetiniz ya da reklam talebiniz için formu doldurun. E-postayla yanıtlarız.</p>
             @if($yollar)
@@ -23,7 +24,6 @@
             @endif
             @if($contact_address ?? null)<p class="mt-8 text-emerald-100 whitespace-pre-line max-w-md">{{ $contact_address }}</p>@endif
             @if($contact_hours ?? null)<p class="mt-4 text-emerald-100 whitespace-pre-line max-w-md">{{ $contact_hours }}</p>@endif
-            @include('partials.art', ['name' => 'kamyon', 'class' => 'w-full max-w-lg mt-12 hidden lg:block'])
         </div>
     </section>
     <section class="np-contact__form">

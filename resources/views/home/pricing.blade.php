@@ -6,7 +6,6 @@
                 <h2 class="np-display !text-[2.25rem] sm:!text-[3.5rem]">Nakliyeciyseniz boş dönmeyin</h2>
                 <p class="mt-5 max-w-xl text-lg text-emerald-100">Açık ihalelere teklif verin, işi siz seçin. Paketinizi alın, bugün başlayın.</p>
             </div>
-            @include('partials.art', ['name' => 'kamyon', 'class' => 'hidden lg:block w-[26rem] -mb-6'])
         </div>
         <div class="mt-12 grid md:grid-cols-3 gap-5" data-stagger>
             @foreach($paketler as $paket)

@@ -112,7 +112,7 @@
                 </div>
             </div>
         </div>
-        <div class="np-co__truck" aria-hidden="true">@include('partials.art', ['name' => 'kamyon', 'class' => 'w-[34rem]'])</div>
+        @if($gorseller->isNotEmpty())<a href="#galeri" class="np-co__foto"><img src="{{ asset('storage/'.$gorseller->first()->path) }}" alt="{{ $company->name }} aracı" decoding="async"></a>@endif
     </section>
 
     <div class="np-wide relative -mt-16 pb-24 grid lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_27rem] gap-8 xl:gap-14 items-start">

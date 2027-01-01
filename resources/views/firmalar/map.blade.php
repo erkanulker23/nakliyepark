@@ -78,8 +78,9 @@
 @endpush
 
 @section('content')
-<section class="bg-emerald-950 text-white">
-    <div class="np-wide pt-12 sm:pt-14 pb-28">
+<section class="relative bg-emerald-950 text-white overflow-hidden">
+    @include('partials.imza', ['class' => 'np-imza--sag'])
+    <div class="np-wide relative pt-12 sm:pt-14 pb-28">
         <h1 class="np-display np-rise">{{ $bolge ? $bolge.' nakliyecileri' : 'Bölgenizdeki nakliyeciler' }}</h1>
         <p class="mt-4 text-lg text-emerald-100 max-w-2xl np-rise" style="--n:1">İl ve ilçe seçin, adresi orada olan onaylı firmaları haritada görün.</p>
     </div>

@@ -13,9 +13,9 @@
     <aside class="np-reg__side">
         <a href="{{ url('/') }}" class="text-2xl tracking-tight inline-flex min-h-[44px] items-center">nakliye<strong class="font-bold text-emerald-300">park</strong></a>
         <div class="np-reg__swap my-auto">
-            @foreach(['musteri' => ['home', 'Taşınacaksanız', ['Tüm tekliflerinizi tek yerde görürsünüz', 'Firmayla buradan mesajlaşırsınız', 'Taşınma bitince firmayı puanlarsınız']], 'nakliyeci' => ['kamyon', 'Nakliyeciyseniz', ['Açık ihalelere fiyat verirsiniz', 'Boş dönüşlerinizi deftere yazarsınız', 'Firma sayfanız sitede yayınlanır']]] as $k => [$art, $baslik, $maddeler])
+            @foreach(['musteri' => ['home', 'Taşınacaksanız', ['Tüm tekliflerinizi tek yerde görürsünüz', 'Firmayla buradan mesajlaşırsınız', 'Taşınma bitince firmayı puanlarsınız']], 'nakliyeci' => ['tir', 'Nakliyeciyseniz', ['Açık ihalelere fiyat verirsiniz', 'Boş dönüşlerinizi deftere yazarsınız', 'Firma sayfanız sitede yayınlanır']]] as $k => [$art, $baslik, $maddeler])
                 <div data-for="{{ $k }}">
-                    @include('partials.art', ['name' => $art, 'class' => $k === 'nakliyeci' ? 'w-full max-w-md -ml-3' : 'w-32'])
+                    @include('partials.art', ['name' => $art, 'class' => 'w-32'])
                     <p class="np-display !text-[2.5rem] xl:!text-[3.25rem] mt-6">{{ $baslik }}</p>
                     <ul class="mt-6 space-y-3 text-lg text-emerald-100">@foreach($maddeler as $m)<li class="flex gap-3"><svg class="w-6 h-6 shrink-0 text-kraft-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>{{ $m }}</li>@endforeach</ul>
                 </div>

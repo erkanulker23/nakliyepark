@@ -65,7 +65,7 @@ class YonetimVeListeTest extends TestCase
         $this->firma(['name' => 'Kur Firma', 'package' => 'kurumsal']);
         $this->firma(['name' => 'Pro Firma', 'package' => 'profesyonel']);
         $this->get(route('firmalar.index'))->assertOk()
-            ->assertSeeInOrder(['np-golds--kurumsal', 'Kur Firma', 'np-golds--profesyonel', 'Pro Firma', 'np-golds--baslangic', 'Bas Firma'], false);
+            ->assertSeeInOrder(['np-pk--kurumsal', 'Kur Firma', 'np-pk--profesyonel', 'Pro Firma', 'np-pk--baslangic', 'Bas Firma'], false);
     }
 
     public function test_il_ilce_mahalle_site_icinden_gelir(): void
@@ -84,5 +84,18 @@ class YonetimVeListeTest extends TestCase
         $this->get('/llms.txt')->assertOk()->assertSee('# NakliyePark', false);
         $this->assertStringContainsString('Sitemap: https://nakliyepark.com/sitemap.xml', file_get_contents(public_path('robots.txt')));
         $this->get('/login')->assertSee('noindex', false);
+    }
+
+    public function test_deftere_yaz_kutusu_herkese_gorunur_ve_calisir(): void
+    {
+        $f = $this->firma();
+        $this->get('/defter')->assertOk()->assertSee('Deftere yaz')->assertSee('Giriş yap ve yaz');
+        $this->get('/defter?yaz=1')->assertRedirect(route('login'));
+        $ilan = ['from_city' => 'İzmir', 'to_city' => 'Bursa', 'description' => 'Boş dönüş', 'redirect_to' => 'defter'];
+        $this->actingAs($f->user)->get('/defter')->assertSee(route('nakliyeci.ledger.store'));
+        $this->post(route('nakliyeci.ledger.store'), $ilan)->assertRedirect(route('defter.index'));
+        $this->actingAs($this->admin())->get('/defter')->assertSee('Hangi firma adına');
+        $this->post(route('admin.yuk-ilanlari.store'), $ilan + ['company_id' => $f->id, 'status' => 'active'])->assertRedirect(route('defter.index'));
+        $this->assertSame(2, \App\Models\YukIlani::where('company_id', $f->id)->count());
     }
 }
