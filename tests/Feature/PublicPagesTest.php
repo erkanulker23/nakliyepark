@@ -31,4 +31,21 @@ class PublicPagesTest extends TestCase
         $this->postJson(route('api.tools.price-history.store'), $veri + ['room' => '<img src=x onerror=alert(1)>'])->assertStatus(422);
         $this->postJson(route('api.tools.price-history.store'), $veri + ['room' => '3+1'])->assertOk();
     }
+
+    public function test_son_hesaplamalarda_yarim_ve_tekrar_kayit_gorunmez(): void
+    {
+        foreach ([['Dazkırı', 'Hamamözü'], ['Dazkırı', 'Hamamözü'], ['İlçe seçin', 'Yükleniyor...'], ['Konya', 'Bursa']] as [$a, $b]) {
+            \App\Models\PriceEstimatorCalculation::create(['from_label' => $a, 'to_label' => $b, 'km' => 10, 'price' => 100, 'room_label' => '1+1']);
+            \App\Models\DistanceCalculation::create(['from_label' => $a, 'to_label' => $b, 'km' => 10]);
+        }
+        $this->assertCount(2, \App\Models\PriceEstimatorCalculation::lastTen());
+        $this->assertCount(2, \App\Models\DistanceCalculation::lastTen());
+        $this->get('/araclar/tahmini-fiyat')->assertOk()->assertDontSee('Yükleniyor... →', false);
+    }
+
+    public function test_iletisim_whatsapp_ulke_koduyla_acilir(): void
+    {
+        view()->share('contact_whatsapp', '0532 111 22 33');
+        $this->get('/iletisim')->assertOk()->assertSee('https://wa.me/905321112233', false);
+    }
 }

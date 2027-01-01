@@ -33,7 +33,7 @@
 
 /* --- Body --- */
 .admin-body {
-  font-family: var(--font-sans), 'Onest Variable', system-ui, sans-serif;
+  font-family: var(--font-sans), 'Figtree Variable', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 html:not(.admin-dark) .admin-body {

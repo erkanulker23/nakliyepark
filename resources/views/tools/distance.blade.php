@@ -25,8 +25,8 @@
         @foreach(['from' => 'Nereden', 'to' => 'Nereye'] as $d => $ad)
             <div class="np-stopbox">
                 <label for="{{ $d }}-province" class="text-lg font-semibold">{{ $ad }}</label>
-                <div class="grid sm:grid-cols-3 gap-3 mt-3">
-                    <select id="{{ $d }}-province" class="input-touch min-h-[52px]"><option value="">İl seçin</option></select>
+                <div class="grid sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">
+                    <select id="{{ $d }}-province" class="input-touch min-h-[52px] lg:col-span-2 xl:col-span-1"><option value="">İl seçin</option></select>
                     <label for="{{ $d }}-district" class="sr-only">{{ $ad }} ilçe</label>
                     <select id="{{ $d }}-district" class="input-touch min-h-[52px]" disabled><option value="">İlçe</option></select>
                     <label for="{{ $d }}-neighborhood" class="sr-only">{{ $ad }} mahalle</label>

@@ -7,7 +7,7 @@
 @php
     $yollar = array_filter([
         ($contact_phone ?? null) ? ['Telefon', $contact_phone, 'tel:'.preg_replace('/\s+/', '', $contact_phone)] : null,
-        ($contact_whatsapp ?? null) ? ['WhatsApp', $contact_whatsapp, 'https://wa.me/'.preg_replace('/\D/', '', $contact_whatsapp)] : null,
+        ($contact_whatsapp ?? null) ? ['WhatsApp', $contact_whatsapp, 'https://wa.me/'.preg_replace('/^(?:00)?(?:90)?0?/', '90', preg_replace('/\D/', '', $contact_whatsapp))] : null,
         ($contact_email ?? null) ? ['E-posta', $contact_email, 'mailto:'.$contact_email] : null,
     ]);
 @endphp

@@ -18,11 +18,11 @@
     border-color: rgba(255,255,255,.06);
 }
 #firmalar-map {
-    background: linear-gradient(180deg, #f0fdf4 0%, #eef7fb 100%);
+    background: #eef7fb;
     min-height: 480px;
 }
 .dark #firmalar-map {
-    background: linear-gradient(180deg, #052e16 0%, #022c22 100%);
+    background: #08293a;
 }
 /* Zoom controls – pill style */
 #firmalar-map .leaflet-control-zoom {
@@ -103,32 +103,25 @@
 @endpush
 
 @section('content')
-<div class="page-container py-6 sm:py-8">
-    {{-- Hero header --}}
-    <header class="mb-8">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-sm font-medium mb-4">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-            Konum paylaşan firmalar
-        </div>
-        <h1 class="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">Haritadaki nakliyeciler</h1>
-        <p class="text-zinc-600 dark:text-zinc-400 mt-2 max-w-2xl">Nakliye firmalarını haritada keşfedin. İl ile filtreleyin, listeden seçince haritada konumu açılır.</p>
-    </header>
-
-    {{-- Filter bar – card style --}}
-    <form method="get" action="{{ route('firmalar.map') }}" class="mb-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/80 shadow-sm p-4 flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-2">
-            <label for="filter-city" class="text-sm font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap">İl</label>
-            <select name="city" id="filter-city" class="input-touch min-w-[180px] py-2.5 rounded-xl border-zinc-200 dark:border-zinc-600 bg-zinc-50/50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 text-sm focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
-                <option value="">Tüm iller</option>
+<section class="bg-emerald-950 text-white">
+    <div class="np-wide pt-14 pb-28">
+        <h1 class="np-display np-rise">Haritadaki nakliyeciler</h1>
+        <p class="mt-4 text-lg text-emerald-100 max-w-xl np-rise" style="--n:1">Firmaların bulunduğu şehirleri görün. Canlı konum paylaşmayan firmaların yeri yaklaşıktır.</p>
+    </div>
+</section>
+<div class="np-wide -mt-16 relative pb-20">
+    <form method="get" action="{{ route('firmalar.map') }}" class="np-filter p-4 mb-6 flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[12rem]">
+            <label for="filter-city" class="block font-medium mb-1.5">Şehir</label>
+            <select name="city" id="filter-city" class="input-touch min-h-[52px]">
+                <option value="">Tüm şehirler</option>
                 @foreach($cities as $city)
-                    <option value="{{ $city }}" {{ ($filters['city'] ?? '') === $city ? 'selected' : '' }}>{{ $city }}</option>
+                    <option value="{{ $city }}" @selected(($filters['city'] ?? '') === $city)>{{ $city }}</option>
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-            Filtrele
-        </button>
+        <button type="submit" class="btn-primary min-h-[52px] px-7">Göster</button>
+        <a href="{{ route('firmalar.index') }}" class="btn-secondary min-h-[52px] px-6 inline-flex items-center">Liste görünümü</a>
     </form>
 
     @if($companiesJson->isEmpty())
@@ -148,21 +141,16 @@
             <div class="rounded-2xl border border-zinc-200/80 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/80 shadow-sm overflow-hidden flex flex-col order-2 lg:order-1">
                 <div class="px-5 py-4 border-b border-zinc-200/80 dark:border-zinc-700/80 bg-zinc-50/50 dark:bg-zinc-800/30">
                     <div class="flex items-center justify-between">
-                        <h2 class="font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                            </span>
-                            Firmalar
-                        </h2>
+                        <h2 class="text-xl font-semibold">Firmalar</h2>
                         <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-200/80 dark:bg-zinc-700/80 px-2.5 py-1 rounded-lg">{{ $firmalar->count() }}</span>
                     </div>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">Tıklayınca haritada konum açılır</p>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">Haritada görmek için iğneye basın</p>
                 </div>
                 <div class="flex-1 overflow-y-auto min-h-[320px] max-h-[500px] lg:max-h-[560px]">
                     @foreach($firmalar as $index => $c)
                         @php $isCanli = $c->live_location_updated_at && $c->live_location_updated_at->diffInMinutes(now()) <= 15; @endphp
                         <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors group border-b border-zinc-100 dark:border-zinc-800/80 last:border-b-0">
-                            <span class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center text-lg shrink-0">🚚</span>
+                            @include('firmalar.partials.logo', ['firma' => $c, 'boy' => 'w-12 h-12 text-lg'])
                             <a href="{{ route('firmalar.show', $c) }}" class="min-w-0 flex-1">
                                 <p class="font-medium text-zinc-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate transition-colors">{{ $c->name }}</p>
                                 @if($c->city || $c->district)
@@ -209,7 +197,7 @@
         companies.forEach(function(c) { sumLat += c.lat; sumLng += c.lng; });
         center = { lat: sumLat / companies.length, lng: sumLng / companies.length };
     }
-    var map = L.map('firmalar-map', { zoomControl: true }).setView([center.lat, center.lng], 6);
+    var map = L.map('firmalar-map', { zoomControl: true }).setView([center.lat, center.lng], companies.length > 1 ? 6 : 11);
     map.zoomControl.setPosition('topright');
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19 }).addTo(map);
     var pinIcon = L.divIcon({
@@ -227,7 +215,7 @@
         var popHtml = '<div style="padding:16px 18px; font-family:inherit;">' +
             '<p style="margin:0; font-weight:600; color:#18181b; font-size:15px; letter-spacing:-0.01em;">' + name + '</p>' +
             (city ? '<p style="margin:6px 0 0; font-size:13px; color:#71717a;">' + city + '</p>' : '') +
-            '<a href="' + url + '" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#0b719e,#0a5d83); color:#fff; font-size:13px; font-weight:600; text-decoration:none; box-shadow:0 2px 8px rgba(21, 135, 182,.3);">Firma sayfası →</a>' +
+            '<a href="' + url + '" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#0b719e,#0a5d83); color:#fff; font-size:13px; font-weight:600; text-decoration:none; box-shadow:0 2px 8px rgba(21, 135, 182,.3);">Firma sayfası</a>' +
             '</div>';
         var m = L.marker([c.lat, c.lng], { icon: pinIcon }).addTo(map);
         m.bindPopup(popHtml, { maxWidth: 280, minWidth: 220 });

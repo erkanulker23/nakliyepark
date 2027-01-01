@@ -40,7 +40,7 @@
 
 /* Base – mobil yatay kaymayı önle */
 .app-shell {
-  font-family: 'Onest Variable', system-ui, sans-serif;
+  font-family: 'Figtree Variable', system-ui, sans-serif;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--app-bg);

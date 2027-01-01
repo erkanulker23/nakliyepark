@@ -10,7 +10,7 @@
                 @if($firma->logo && $firma->logo_approved_at)
                     <img src="{{ asset('storage/'.$firma->logo) }}" alt="" width="72" height="72" loading="lazy" class="w-18 h-18 rounded-2xl object-contain bg-white p-1.5 shrink-0">
                 @else
-                    <span class="w-18 h-18 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-semibold shrink-0" aria-hidden="true">{{ mb_strtoupper(mb_substr($firma->name, 0, 1)) }}</span>
+                    <span class="w-18 h-18 rounded-2xl {{ ['bg-emerald-600', 'bg-[#16805a]', 'bg-[#b9450a]', 'bg-[#5a4fc0]'][$firma->id % 4] }} text-white flex items-center justify-center text-2xl font-semibold shrink-0" aria-hidden="true">{{ mb_strtoupper(mb_substr($firma->name, 0, 1)) }}</span>
                 @endif
                 <span class="min-w-0">
                     <span class="block text-lg font-semibold tracking-tight truncate">{{ $firma->name }}</span>

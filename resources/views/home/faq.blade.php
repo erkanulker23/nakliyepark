@@ -4,7 +4,7 @@
         <div class="lg:sticky lg:top-28 self-start">
             <h2 class="np-h1">Aklınıza takılanlar</h2>
             @include('partials.art', ['name' => 'faq', 'class' => 'w-24 mt-8 hidden lg:block'])
-            <a href="{{ route('faq.index') }}" class="btn-secondary min-h-[48px] mt-8">Tüm sorular</a>
+            <div class="mt-8"><a href="{{ route('faq.index') }}" class="btn-secondary min-h-[48px]">Tüm sorular</a></div>
         </div>
         <div class="space-y-12">
             @foreach(['Taşınanlar için' => $faqsHomeMusteri, 'Nakliyeciler için' => $faqsHomeNakliyeci] as $grup => $faqs)

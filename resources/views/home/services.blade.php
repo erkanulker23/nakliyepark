@@ -1,11 +1,11 @@
 @php
     $tiles = [
         ['evden_eve_nakliyat', 'Evden eve nakliyat', 'Eviniz komple taşınsın. Paketleme, montaj ve sigortayı tekliflerde karşılaştırın.', 'kamyon', 'np-tile--big'],
-        ['sehirlerarasi_nakliyat', 'Şehirler arası', 'Uzun yol taşımaları, 81 il.', 'truck', 'np-tile--wide'],
-        ['parca_esya_tasimaciligi', 'Parça eşya', 'Bir koltuk ya da birkaç koli.', 'sofa', ''],
-        ['ofis_tasima', 'Ofis taşıma', 'İşiniz aksamadan.', 'office', ''],
-        ['esya_depolama', 'Eşya depolama', 'Kısa veya uzun süreli.', 'storage', ''],
-        ['uluslararasi_nakliyat', 'Uluslararası', 'Yurt dışına ve yurt dışından.', 'globe', ''],
+        ['sehirlerarasi_nakliyat', 'Şehirler arası', 'Uzun yol taşımaları, 81 il.', 'truck', 'np-tile--wide ton-mavi'],
+        ['parca_esya_tasimaciligi', 'Parça eşya', 'Bir koltuk ya da birkaç koli.', 'sofa', 'ton-turuncu'],
+        ['ofis_tasima', 'Ofis taşıma', 'İşiniz aksamadan.', 'office', 'ton-mor'],
+        ['esya_depolama', 'Eşya depolama', 'Kısa veya uzun süreli.', 'storage', 'ton-yesil'],
+        ['uluslararasi_nakliyat', 'Uluslararası', 'Yurt dışına ve yurt dışından.', 'globe', 'ton-mavi'],
     ];
 @endphp
 <section class="np-wide np-section">

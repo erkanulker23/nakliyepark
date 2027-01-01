@@ -16,7 +16,9 @@
         Str::contains($t, ['ev ']) => 'home',
         default => ['truck', 'home', 'boxes'][$post->id % 3],
     };
-    $zemin = ['bg-emerald-100 dark:bg-emerald-950', 'bg-kraft-100 dark:bg-zinc-800', 'bg-emerald-950', 'bg-emerald-600'][$post->id % 4];
+    $ton = match ($art) { 'price', 'sofa', 'boxes' => 'turuncu', 'shield', 'storage', 'list' => 'yesil', 'office', 'takvim' => 'mor', default => 'mavi' };
+    // Her dördüncü yazıda koyu kapak: liste tekdüze görünmesin
+    $zemin = $post->id % 4 === 2 ? 'bg-emerald-950' : 'np-kapak ton-'.$ton;
 @endphp
 @if($img)
     <img src="{{ $img }}" alt="" loading="{{ $eager ?? false ? 'eager' : 'lazy' }}" width="1200" height="750" class="np-zoom w-full h-full object-cover">

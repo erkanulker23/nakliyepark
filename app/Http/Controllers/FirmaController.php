@@ -92,7 +92,7 @@ class FirmaController extends Controller
         }
 
         $all = $baseQuery->orderBy('name')
-            ->get(['id', 'slug', 'name', 'city', 'district', 'live_latitude', 'live_longitude', 'live_location_updated_at']);
+            ->get(['id', 'slug', 'name', 'logo', 'logo_approved_at', 'city', 'district', 'live_latitude', 'live_longitude', 'live_location_updated_at']);
 
         $twoHoursAgo = now()->subHours(2);
         $withCoords = [];

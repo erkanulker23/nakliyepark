@@ -8,7 +8,7 @@
     $base = 'flex flex-col items-center justify-center gap-1 min-h-[56px] flex-1 min-w-0 px-2 rounded-xl ';
     $inactive = 'text-zinc-600 dark:text-zinc-400';
     $active = 'text-emerald-700 dark:text-emerald-300 font-semibold';
-    $cta = 'text-white bg-emerald-600 font-semibold';
+    $cta = 'text-[#1b1008] bg-[#ff8138] font-semibold';
 @endphp
 <nav class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 pb-[env(safe-area-inset-bottom)]" aria-label="Ana navigasyon">
     <div class="max-w-lg mx-auto px-3 py-1.5">

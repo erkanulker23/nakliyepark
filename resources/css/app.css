@@ -1,4 +1,4 @@
-@import '@fontsource-variable/onest/index.css';
+@import '@fontsource-variable/figtree/index.css';
 @import 'tailwindcss';
 @import './panel.css';
 @import './panels-new.css';
@@ -12,7 +12,7 @@
 @source '../**/*.js';
 
 @theme {
-  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
   /* Marka mavisi logodan alındı. emerald/teal sınıfları bu skalaya bağlıdır: rengi değiştirmek için sadece burayı düzenleyin. */
   --color-emerald-50: #eef7fb;
@@ -353,7 +353,7 @@ body {
 /* ---- 2027 sade tasarım ---- */
 :focus-visible { outline: 2px solid var(--color-emerald-500); outline-offset: 2px; }
 @layer components {
-.np-h1 { @apply text-[2.5rem] leading-[1.08] sm:text-[3.5rem] font-semibold tracking-[-0.03em] text-zinc-900 dark:text-white; text-wrap: balance; }
+.np-h1 { @apply text-[2.5rem] leading-[1.08] sm:text-[3.5rem] font-bold tracking-[-0.022em] text-zinc-900 dark:text-white; text-wrap: balance; }
 .np-h2 { @apply text-[1.75rem] leading-tight sm:text-[2.25rem] font-semibold tracking-[-0.025em] text-zinc-900 dark:text-white; text-wrap: balance; }
 .np-lead { @apply text-lg leading-relaxed text-zinc-600 dark:text-zinc-400; text-wrap: pretty; }
 .np-section { @apply py-16 sm:py-24; }
@@ -494,7 +494,7 @@ select.input-touch, .np-stop select { appearance: none; background-image: url("d
 .dark { --art-white: #edf1f3; --art-shadow: rgb(0 0 0 / 0.3); --art-navy: #0c161d; }
 @layer components {
 .np-wide { @apply mx-auto w-full max-w-[100rem] px-4 sm:px-8 lg:px-12; }
-.np-display { @apply text-[2.75rem] leading-[1.04] sm:text-[4rem] xl:text-[4.75rem] font-semibold tracking-[-0.04em]; text-wrap: balance; }
+.np-display { @apply text-[2.75rem] leading-[1.04] sm:text-[4rem] xl:text-[4.75rem] font-bold tracking-[-0.028em]; text-wrap: balance; }
 .np-chip { @apply inline-flex items-center rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 text-zinc-700 dark:text-zinc-300; }
 }
 .np-hero { position: relative; overflow: hidden; }
@@ -519,12 +519,14 @@ select.input-touch, .np-stop select { appearance: none; background-image: url("d
 .dark .np-field:focus-within { background: var(--color-zinc-800); }
 @media (min-width: 1024px) {
   .np-hero > .np-wide { display: block; }
-  .np-hero-map { position: absolute; right: 2rem; top: 3rem; width: min(50%, 54rem); margin: 0; }
+  .np-hero-map { position: absolute; right: 2rem; top: 3rem; width: 38%; margin: 0; }
   .np-heroform { position: relative; grid-template-columns: 1fr 1fr 1.15fr auto; align-items: center; margin-top: 5rem; max-width: 76rem; }
   .np-field { border-bottom: 0; border-right: 1px solid var(--color-zinc-200); }
   .np-field:nth-last-child(2) { border-right: 0; }
   .np-herobtn { margin: 0; min-height: 72px; }
 }
+@media (min-width: 1280px) { .np-hero-map { width: 45%; } }
+@media (min-width: 1536px) { .np-hero-map { width: min(50%, 54rem); } }
 
 /* Yol sahnesi */
 .np-road { position: relative; height: 13rem; overflow: hidden; }
@@ -916,3 +918,36 @@ html { scroll-padding-top: 9.5rem; }
 .dark .np-co__bar { background: var(--color-zinc-900); border-color: var(--color-zinc-800); }
 @media (min-width: 1024px) { .np-co__bar { display: none; } }
 .np-co__hero .np-ico { color: var(--color-emerald-300); } .np-co.is-gold .np-co__hero .np-ico { color: var(--gold-2); }
+
+/* ---------- Yardımcı renkler ----------
+   Mavi: marka. Turuncu: ihale başlatan düğmeler ve rota. Yeşil / mor: hizmet ve araç kutuları. Altın yalnızca Gold firmalarda. */
+:root {
+  --turuncu: #ff8138; --turuncu-k: #f26a1c; --turuncu-a: #fff0e6; --turuncu-i: #b9450a;
+  --yesil: #16805a; --yesil-a: #e3f5ec; --yesil-i: #0f6b4a;
+  --mor: #5a4fc0; --mor-a: #eeecfb; --mor-i: #4b41a8;
+}
+.np-herobtn, a[href*="/ihale/olustur"]:is(.btn-primary, .btn-touch) { background-color: var(--turuncu); color: #1b1008; border-color: transparent; }
+:is(.np-herobtn, a[href*="/ihale/olustur"]:is(.btn-primary, .btn-touch)):hover { background-color: var(--turuncu-k); color: #1b1008; }
+.ton-turuncu { --ton: var(--turuncu-i); --ton-a: var(--turuncu-a); --ton-d: var(--turuncu-i); --ton-l: #ffb388; }
+.ton-yesil { --ton: var(--yesil-i); --ton-a: var(--yesil-a); --ton-d: var(--yesil); --ton-l: #7fd6b2; }
+.ton-mor { --ton: var(--mor-i); --ton-a: var(--mor-a); --ton-d: var(--mor); --ton-l: #b9b1f5; }
+.ton-mavi { --ton: var(--color-emerald-700); --ton-a: var(--color-emerald-50); --ton-d: var(--color-emerald-600); --ton-l: var(--color-emerald-200); }
+html:not(.dark) .np-tile:is([class*="ton-"]):not(.np-tile--big) { background: var(--ton-a); }
+html:not(.dark) .np-tile:is([class*="ton-"]):not(.np-tile--big) .np-ico { color: var(--ton); }
+html:not(.dark) .np-tool[class*="ton-"] { background: var(--ton-a); }
+[class*="ton-"] .np-plate { background: var(--ton-d); }
+html:not(.dark) .np-choice .np-ico.ton-turuncu, html:not(.dark) .np-choice .np-ico.ton-yesil, html:not(.dark) .np-choice .np-ico.ton-mor { color: var(--ton); }
+html:not(.dark) .np-kapak[class*="ton-"] { background: var(--ton-a); }
+html:not(.dark) .np-kapak[class*="ton-"] .np-ico:not(.np-plate) { color: var(--ton); }
+.dark .np-kapak[class*="ton-"] { background: var(--color-zinc-800); }
+.np-step:nth-child(1) h3 span { background: var(--turuncu-i); }
+.np-step:nth-child(3) h3 span, .np-mini__bid:last-child { background: var(--yesil); }
+html:not(.dark) .np-step:nth-child(3) .np-step__scene .np-ico { color: var(--yesil); }
+.np-mini__stop.is-end::before { background: var(--turuncu-k); border-color: var(--turuncu-k); }
+.np-map-live path, .np-map-live .np-pulse { stroke: var(--turuncu); }
+.np-map-live .np-end { fill: var(--turuncu); }
+.np-plate[class*="ton-"] { background: var(--ton-d); }
+.dark :is(.np-tile:not(.np-tile--big), .np-choice, .np-kapak) .np-ico[class*="ton-"] { color: var(--ton-l); }
+/* Arama düğmeleri mavi kalır: turuncu yalnızca ihale başlatır */
+.np-filter .np-herobtn { background-color: var(--color-emerald-600); color: #fff; }
+.np-filter .np-herobtn:hover { background-color: var(--color-emerald-700); color: #fff; }
