@@ -2,83 +2,45 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\ConnectionException;
 
 /**
- * Türkiye il, ilçe ve mahalle verilerini api.turkiyeapi.dev üzerinden sağlar.
- * Tüm iller, ilçeler ve mahalleler bu API'den gelir.
- * API erişilemezse (DNS/network) 502 yerine boş data döner; frontend "İller yüklenemedi" gösterir.
+ * İl, ilçe ve mahalle listeleri. Veri sitenin içindedir (resources/data/turkiye), dış servise bağlı değildir.
+ * Kaynak: turkey-neighbourhoods (MIT). Güncellemek için dosyaları yenilemek yeterlidir.
  */
 class TurkeyLocationController extends Controller
 {
-    private function baseUrl(): string
+    public function provinces(): JsonResponse
     {
-        return config('services.turkiye_api.url', 'https://api.turkiyeapi.dev/v1');
+        $konum = config('turkey_city_coordinates', []);
+        $iller = json_decode(file_get_contents(resource_path('data/turkiye/iller.json')), true);
+
+        return $this->yanit(array_map(fn ($il) => [
+            'id' => $il[0],
+            'name' => $il[1],
+            'latitude' => $konum[$il[1]][0] ?? null,
+            'longitude' => $konum[$il[1]][1] ?? null,
+        ], $iller));
     }
 
-    public function provinces()
+    public function districts(Request $request): JsonResponse
     {
-        try {
-            $response = Http::timeout(15)->get($this->baseUrl() . '/provinces');
-        } catch (ConnectionException $e) {
-            return response()->json(['data' => [], 'error' => 'İl listesi şu an yüklenemiyor. Lütfen daha sonra tekrar deneyin.']);
-        }
-
-        if (! $response->successful()) {
-            return response()->json(['data' => [], 'error' => 'İl listesi alınamadı.']);
-        }
-
-        $body = $response->json();
-        if (($body['status'] ?? '') !== 'OK' || empty($body['data'])) {
-            return response()->json(['data' => [], 'error' => 'Geçersiz veri.']);
-        }
-
-        $provinces = collect($body['data'])->map(fn ($p) => [
-            'id' => $p['id'],
-            'name' => $p['name'],
-            'latitude' => $p['coordinates']['latitude'] ?? null,
-            'longitude' => $p['coordinates']['longitude'] ?? null,
-        ])->values();
-
-        return response()->json(['data' => $provinces]);
-    }
-
-    public function districts(Request $request)
-    {
-        $provinceId = $request->integer('province_id');
-        if ($provinceId <= 0) {
+        $il = $request->integer('province_id');
+        if ($il < 1 || $il > 81) {
             return response()->json(['data' => [], 'error' => 'Geçerli il seçin.']);
         }
+        $ilceler = json_decode(file_get_contents(resource_path("data/turkiye/{$il}.json")), true);
 
-        try {
-            $response = Http::timeout(15)->get($this->baseUrl() . '/districts', [
-                'provinceId' => $provinceId,
-                'limit' => 1000,
-            ]);
-        } catch (ConnectionException $e) {
-            return response()->json(['data' => [], 'error' => 'İlçe listesi şu an yüklenemiyor.']);
-        }
+        return $this->yanit(array_map(fn ($ilce) => [
+            'id' => $ilce['id'],
+            'name' => $ilce['ad'],
+            'neighborhoods' => array_map(fn ($ad, $i) => ['id' => $ilce['id'] * 1000 + $i, 'name' => $ad], $ilce['m'], array_keys($ilce['m'])),
+        ], $ilceler));
+    }
 
-        if (! $response->successful()) {
-            return response()->json(['data' => [], 'error' => 'İlçe listesi alınamadı.']);
-        }
-
-        $body = $response->json();
-        $data = [];
-        if (($body['status'] ?? '') === 'OK' && ! empty($body['data'])) {
-            $data = collect($body['data'])->map(fn ($d) => [
-                'id' => $d['id'],
-                'name' => $d['name'],
-                'province' => $d['province'] ?? null,
-                'neighborhoods' => isset($d['neighborhoods']) ? array_map(fn ($n) => [
-                    'id' => $n['id'],
-                    'name' => $n['name'],
-                ], $d['neighborhoods']) : [],
-            ])->values()->all();
-        }
-
-        return response()->json(['data' => $data]);
+    private function yanit(array $data): JsonResponse
+    {
+        return response()->json(['data' => $data])->header('Cache-Control', 'public, max-age=86400');
     }
 }

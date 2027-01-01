@@ -14,9 +14,6 @@ class TeklifController extends Controller
     public function index(Request $request)
     {
         $query = Teklif::with(['ihale', 'company.user'])->latest();
-        if (! $request->filled('date_from') && ! $request->filled('date_to') && ! $request->filled('status') && ! $request->filled('company_id') && ! $request->filled('ihale_id')) {
-            $query->where('created_at', '>=', now()->subDays(30));
-        }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -50,11 +47,14 @@ class TeklifController extends Controller
             return redirect()->route('admin.teklifler.edit', $teklif)->with('error', 'Kabul edilmiş teklif düzenlenemez (salt okunur). Ticari tutarlılık için yalnızca beklemedeki veya reddedilmiş teklifler düzenlenebilir.');
         }
         $request->validate([
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:1',
             'message' => 'nullable|string',
             'status' => 'required|in:pending,accepted,rejected',
         ]);
         $newStatus = $request->input('status');
+        if ($newStatus === 'accepted' && Teklif::where('ihale_id', $teklif->ihale_id)->where('status', 'accepted')->exists()) {
+            return back()->withInput()->with('error', 'Bu ihalede zaten kabul edilmiş bir teklif var.');
+        }
         DB::transaction(function () use ($request, $teklif, $newStatus) {
             $teklif->update(array_merge($request->only(['amount', 'message', 'status']), [
                 'pending_amount' => null,
@@ -64,9 +64,15 @@ class TeklifController extends Controller
             ]));
             if ($newStatus === 'accepted') {
                 Ihale::where('id', $teklif->ihale_id)->update(['status' => 'closed']);
-                Teklif::where('ihale_id', $teklif->ihale_id)->where('id', '!=', $teklif->id)->update(['status' => 'rejected']);
+                Teklif::where('ihale_id', $teklif->ihale_id)->where('id', '!=', $teklif->id)->where('status', 'pending')->update(['status' => 'rejected', 'rejected_at' => now()]);
             }
         });
+        $teklif->load(['ihale', 'company.user']);
+        if ($newStatus === 'accepted' && $teklif->company?->user && $teklif->ihale) {
+            \App\Models\UserNotification::notify($teklif->company->user, 'teklif_accepted', "{$teklif->ihale->from_city} → {$teklif->ihale->to_city} ihalesinde teklifiniz kabul edildi.", 'Teklifiniz kabul edildi', ['url' => route('nakliyeci.teklifler.index')]);
+            \App\Services\SafeNotificationService::sendToUser($teklif->company->user, new \App\Notifications\TeklifAcceptedNotification($teklif->ihale, $teklif), 'teklif_accepted');
+        }
+
         return redirect()->route('admin.teklifler.index')->with('success', 'Teklif güncellendi.');
     }
 

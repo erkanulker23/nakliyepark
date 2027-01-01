@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pazaryeri - Nakliye Araç İlanları')
+@section('title', 'Satılık ve Kiralık Nakliye Araçları - NakliyePark')
 @section('meta_description', 'Satılık ve kiralık nakliye araçları. Kamyon, kamyonet, panelvan ve tır ilanlarını şehre göre arayın, kendi aracınızı ilana koyun.')
 
 @section('content')
@@ -20,7 +20,7 @@
         <div class="p-4 sm:p-5 flex flex-wrap items-center gap-3">
             <div class="np-seg !w-auto" role="group" aria-label="İlan tipi">@foreach(['' => 'Hepsi'] + $listingTypes as $key => $label)<label><input type="radio" name="listing_type" value="{{ $key }}" @checked((string) request('listing_type') === (string) $key) onchange="this.form.requestSubmit()"><span>{{ $label }}</span></label>@endforeach</div>
             <label for="city" class="sr-only">Şehir</label>
-            <input type="search" name="city" id="city" value="{{ request('city') }}" placeholder="Şehir" class="input-touch flex-1 min-w-40" list="city_list"><datalist id="city_list">@foreach($cities as $c)<option value="{{ $c }}">@endforeach</datalist>
+            <select name="city" id="city" aria-label="Şehir" class="input-touch flex-1 min-w-40"><option value="">Tüm iller</option>@foreach(array_keys(config('turkey_city_coordinates', [])) as $s)<option value="{{ $s }}" @selected(request('city') === $s)>{{ $s }}</option>@endforeach</select>
             <button type="submit" class="btn-primary min-h-[48px] px-7">Ara</button>
         </div>
         <div class="px-4 sm:px-5 pb-5 flex gap-2 overflow-x-auto scrollbar-hide">@foreach(['' => 'Tüm araçlar'] + $vehicleTypes as $key => $label)<label class="np-pick"><input type="radio" name="vehicle_type" value="{{ $key }}" class="sr-only" @checked((string) request('vehicle_type') === (string) $key) onchange="this.form.requestSubmit()"><span>{{ $label }}</span></label>@endforeach</div>

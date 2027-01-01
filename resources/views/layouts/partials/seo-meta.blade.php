@@ -7,14 +7,9 @@
     $robots = $meta_robots ?? 'index, follow';
 @endphp
 <link rel="canonical" href="{{ $canonical }}">
-<meta name="robots" content="{{ $robots }}">
-<meta name="googlebot" content="{{ $robots }}">
-<meta name="yandex" content="{{ $robots }}">
+<meta name="robots" content="{{ $robots }}{{ str_starts_with($robots, 'index') ? ', max-image-preview:large, max-snippet:-1' : '' }}">
 @if(!empty($description))
 <meta name="description" content="{{ Str::limit(strip_tags($description), 160) }}">
-@endif
-@if(!empty($site_meta_keywords ?? config('seo.default_keywords')))
-<meta name="keywords" content="{{ $site_meta_keywords ?? config('seo.default_keywords') }}">
 @endif
 
 {{-- Open Graph (Facebook, LinkedIn, Google) --}}
@@ -23,6 +18,10 @@
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ Str::limit(strip_tags($description), 200) }}">
 <meta property="og:image" content="{{ $image }}">
+@if(str_ends_with($image, 'paylasim.jpg'))
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+@endif
 <meta property="og:site_name" content="{{ config('seo.site_name') }}">
 <meta property="og:locale" content="{{ config('seo.locale', 'tr_TR') }}">
 @foreach(config('seo.locale_alternate', []) as $loc)

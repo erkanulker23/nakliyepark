@@ -1,0 +1,2 @@
+{{-- NakliyePark yuvarlak "np" işareti (logodan çizim) --}}
+<svg viewBox="0 0 300 300" class="{{ $class ?? "w-10 h-10" }} rounded-full shrink-0" aria-hidden="true"><circle cx="150" cy="150" r="148" fill="#0089be"/><g fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 164C42 112 90 72 121 69q11-1 10 11-4 30-9 84"/><path d="M155 96q2-18 24-22 44-9 96-4 9 22-14 41-27 21-62 24"/><path d="M193 114c-17 38-33 92-43 171"/></g></svg>

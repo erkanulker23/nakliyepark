@@ -59,7 +59,7 @@ class DefterController extends Controller
             ->take(3)
             ->get(['id', 'slug', 'from_city', 'to_city', 'move_date', 'volume_m3']);
 
-        // Sağ sütun: her sayfa açılışında rastgele Gold firmalar, rastgele sırayla
+        // Sağ sütun: her sayfa açılışında rastgele paketli firmalar, rastgele sırayla
         $goldFirmalar = Company::approved()->whereNotNull('package')->where('package', '!=', '')
             ->withCount('reviews')->withAvg('reviews', 'rating')->inRandomOrder()->take(4)->get();
 

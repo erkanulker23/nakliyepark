@@ -7,16 +7,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
     @php
-        $seo_title = trim((string) ($__env->yieldContent('title') ?? $site_meta_title ?? config('seo.site_name', 'NakliyePark')));
-        $seo_description = trim((string) ($__env->yieldContent('meta_description') ?? $site_meta_description ?? config('seo.default_description')));
+        $seo_title = html_entity_decode(trim((string) $__env->yieldContent('title')), ENT_QUOTES) ?: ($site_meta_title ?? config('seo.site_name', 'NakliyePark'));
+        $seo_description = html_entity_decode(trim((string) $__env->yieldContent('meta_description')), ENT_QUOTES) ?: ($site_meta_description ?? config('seo.default_description'));
         $seo_canonical = trim((string) $__env->yieldContent('canonical_url'));
-        $canonical_url = $seo_canonical !== '' ? $seo_canonical : url()->current();
+        $canonical_url = $seo_canonical !== '' ? html_entity_decode($seo_canonical, ENT_QUOTES) : url()->current();
+        // Liste sayfalarının 2., 3. sayfaları kendi adresiyle dizine girer
+        if (($sayfaNo = (int) request()->query('page')) > 1) {
+            $canonical_url .= (str_contains($canonical_url, '?') ? '&' : '?').'page='.$sayfaNo;
+            $seo_title .= ' (Sayfa '.$sayfaNo.')';
+        }
         $og_image = trim((string) $__env->yieldContent('og_image'));
-        $og_image = $og_image !== '' ? $og_image : ($site_logo_url ?? asset('icons/icon-192.png'));
+        $og_image = $og_image !== '' ? $og_image : asset('img/paylasim.jpg');
         $og_type = trim((string) $__env->yieldContent('og_type'));
         $og_type = $og_type !== '' ? $og_type : 'website';
         $meta_robots = trim((string) $__env->yieldContent('meta_robots'));
@@ -26,13 +28,7 @@
     @include('layouts.partials.seo-meta')
     @stack('meta')
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    @if(!empty($site_favicon_url ?? null))
-        <link rel="icon" type="image/x-icon" href="{{ $site_favicon_url }}">
-        <link rel="shortcut icon" href="{{ $site_favicon_url }}">
-    @else
-        <link rel="icon" href="{{ asset('icons/icon-192.png') }}">
-    @endif
-    <link rel="apple-touch-icon" href="{{ !empty($site_logo_url ?? null) ? $site_logo_url : asset('icons/icon-192.png') }}">
+    @include('layouts.partials.icons')
     @include('layouts.partials.structured-data')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>

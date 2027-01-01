@@ -30,7 +30,7 @@ class SponsorController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
-        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('logo')) {
             $data['logo'] = $request->file('logo')->store('sponsors', 'public');
@@ -55,7 +55,7 @@ class SponsorController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
-        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('logo')) {
             if ($sponsor->logo) {

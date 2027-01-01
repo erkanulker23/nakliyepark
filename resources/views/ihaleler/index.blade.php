@@ -18,8 +18,8 @@
 <div class="np-wide -mt-14 sm:-mt-16 relative pb-20">
     <form method="get" action="{{ route('ihaleler.index') }}" class="np-filter" role="search" aria-label="İhale filtreleri">
         <div class="np-heroform !mt-0 !shadow-none !max-w-none">
-            <div class="np-field np-field--from"><label for="from_city">Nereden</label><input type="text" name="from_city" id="from_city" value="{{ $filters['from_city'] ?? '' }}" placeholder="Şehir" list="from_city_list" autocomplete="off"><datalist id="from_city_list">@foreach($filterOptions['cities_from'] as $c)<option value="{{ $c }}">@endforeach</datalist></div>
-            <div class="np-field np-field--to"><label for="to_city">Nereye</label><input type="text" name="to_city" id="to_city" value="{{ $filters['to_city'] ?? '' }}" placeholder="Şehir" list="to_city_list" autocomplete="off"><datalist id="to_city_list">@foreach($filterOptions['cities_to'] as $c)<option value="{{ $c }}">@endforeach</datalist></div>
+            <div class="np-field np-field--from"><label for="from_city">Nereden</label><select name="from_city" id="from_city"><option value="">Tüm iller</option>@foreach(array_keys(config('turkey_city_coordinates', [])) as $s)<option value="{{ $s }}" @selected(($filters['from_city'] ?? '') === $s)>{{ $s }}</option>@endforeach</select></div>
+            <div class="np-field np-field--to"><label for="to_city">Nereye</label><select name="to_city" id="to_city"><option value="">Tüm iller</option>@foreach(array_keys(config('turkey_city_coordinates', [])) as $s)<option value="{{ $s }}" @selected(($filters['to_city'] ?? '') === $s)>{{ $s }}</option>@endforeach</select></div>
             <div class="np-field"><label for="sort">Sırala</label><select name="sort" id="sort">@foreach(['newest' => 'En yeni', 'date_asc' => 'Tarihi en yakın', 'date_desc' => 'Tarihi en uzak', 'volume_desc' => 'Hacmi en büyük', 'teklif_desc' => 'En çok teklif alan'] as $key => $label)<option value="{{ $key }}" @selected(($filters['sort'] ?? 'newest') === $key)>{{ $label }}</option>@endforeach</select></div>
             <button type="submit" class="np-herobtn">İhale bul</button>
         </div>

@@ -13,12 +13,12 @@
         'xl' => 'w-28 h-28 sm:w-36 sm:h-36 rounded-2xl',
     ];
     $boxClass = $sizeClasses[$size] ?? $sizeClasses['md'];
-    $wrapClass = $boxClass . ' shrink-0 overflow-hidden flex items-center justify-center bg-white dark:bg-zinc-800 border border-zinc-200/60 dark:border-zinc-700/60';
+    $wrapClass = $boxClass . ' shrink-0 overflow-hidden flex items-center justify-center bg-white border border-zinc-200/60 dark:border-zinc-700/60';
 @endphp
 
 @if($logoPath && trim($logoPath) !== '')
     <div class="{{ $wrapClass }} {{ $attributes->get('class') }}">
-        <img src="{{ asset('storage/'.$logoPath) }}" alt="{{ $alt }}" class="w-full h-full object-contain p-0.5" {{ $attributes->except('class')->merge([]) }}>
+        <img src="{{ \App\Services\LogoKirpici::bilgi($logoPath)['url'] }}" alt="{{ $alt }}" class="w-full h-full object-contain p-1" {{ $attributes->except('class')->merge([]) }}>
     </div>
 @else
     <div class="{{ $boxClass }} shrink-0 flex items-center justify-center text-white font-bold shadow-sm {{ $size === 'sm' ? 'text-lg' : ($size === 'xl' ? 'text-3xl sm:text-4xl' : 'text-2xl') }} {{ $attributes->get('class') }} bg-emerald-600">

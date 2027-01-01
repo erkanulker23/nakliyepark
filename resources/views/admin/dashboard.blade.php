@@ -13,7 +13,7 @@
 @endforeach
 
 <section class="admin-card p-5 sm:p-6 mb-6">
-    <h2 class="text-lg font-semibold">{{ $todo->isEmpty() ? 'Onay bekleyen iş yok' : $todo->count().' iş kararınızı bekliyor' }}</h2>
+    <h2 class="text-lg font-semibold">{{ $todo->isEmpty() ? 'Bekleyen iş yok' : $todoSayisi.' iş sizi bekliyor' }}</h2>
     @if($todo->isNotEmpty())
         <div class="mt-3 np-rows">
             @foreach($todo->take(12) as $t)
@@ -25,7 +25,7 @@
                 </a>
             @endforeach
         </div>
-        @if($todo->count() > 12)<p class="mt-3 text-sm text-slate-500">En eski 12 iş gösteriliyor. Kalanlar için soldaki menüdeki sayılara bakın.</p>@endif
+        @if($todoSayisi > 12)<p class="mt-3 text-sm text-slate-500">En eski 12 iş gösteriliyor. Kalanlar için soldaki menüdeki sayılara bakın.</p>@endif
     @endif
 </section>
 

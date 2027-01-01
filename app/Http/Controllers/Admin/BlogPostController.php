@@ -70,7 +70,7 @@ class BlogPostController extends Controller
             'featured' => 'nullable|boolean',
         ]);
         if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['title']);
+            $data['slug'] = $this->bosAdres($data['title']);
         }
         $data['featured'] = $request->boolean('featured');
         if ($request->hasFile('image_file')) {
@@ -104,7 +104,7 @@ class BlogPostController extends Controller
             'featured' => 'nullable|boolean',
         ]);
         if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['title']);
+            $data['slug'] = $this->bosAdres($data['title'], $blog->id);
         }
         $data['featured'] = $request->boolean('featured');
         if ($request->hasFile('image_file')) {
@@ -114,6 +114,10 @@ class BlogPostController extends Controller
             $data['image'] = $request->file('image_file')->store('blog', 'public');
         }
         unset($data['image_file']);
+        // Formda saniye yok: dakika aynıysa yayın zamanına dokunulmaz
+        if (! empty($data['published_at']) && $blog->published_at?->format('Y-m-d H:i') === \Illuminate\Support\Carbon::parse($data['published_at'])->format('Y-m-d H:i')) {
+            unset($data['published_at']);
+        }
         $blog->update($data);
         return redirect()->route('admin.blog.index')->with('success', 'Blog yazısı güncellendi.');
     }
@@ -162,5 +166,14 @@ class BlogPostController extends Controller
                 'message' => 'Bir hata oluştu: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /** Aynı başlık ikinci kez kullanılırsa adresin sonuna sayı ekler. */
+    private function bosAdres(string $baslik, ?int $haric = null): string
+    {
+        $kok = Str::slug($baslik) ?: 'yazi';
+        for ($i = 1, $adres = $kok; BlogPost::where('slug', $adres)->when($haric, fn ($q) => $q->where('id', '!=', $haric))->exists(); $adres = $kok.'-'.++$i);
+
+        return $adres;
     }
 }

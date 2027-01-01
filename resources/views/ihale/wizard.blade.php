@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'İhale Oluştur - Nakliyat Hizmeti Seçin')
+@section('title', 'Ücretsiz Nakliyat İhalesi Başlat - NakliyePark')
 @section('meta_description', 'Nakliye ihalesi oluşturun: Evden eve nakliyat veya yük taşıma seçin, rota ve hacim girin. Ücretsiz, üye olmadan teklif alın.')
 
 @section('content')

@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between gap-4 mb-6">
-    <form method="get" action="{{ route('admin.musteriler.index') }}" class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+    <form method="get" action="{{ route('admin.musteriler.index') }}" class="adm-ara">
         <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Ad, e-posta veya telefon ara..." class="admin-input py-2 w-56 text-sm">
         <select name="sort" class="admin-input py-2 w-36 text-sm">
             <option value="name" {{ ($filters['sort'] ?? 'name') === 'name' ? 'selected' : '' }}>Ada göre</option>
@@ -17,7 +17,7 @@
             <option value="asc" {{ ($filters['dir'] ?? 'asc') === 'asc' ? 'selected' : '' }}>A→Z</option>
             <option value="desc" {{ ($filters['dir'] ?? '') === 'desc' ? 'selected' : '' }}>Z→A</option>
         </select>
-        <button type="submit" class="admin-btn-secondary text-sm py-2">Filtrele / Ara</button>
+        <button type="submit" class="admin-btn-secondary text-sm py-2">Filtrele</button>
         @if(array_filter($filters ?? []))
             <a href="{{ route('admin.musteriler.index') }}" class="text-slate-500 hover:underline text-sm py-2">Temizle</a>
         @endif

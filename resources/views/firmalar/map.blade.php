@@ -1,29 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Haritadaki Nakliyeciler - NakliyePark')
-@section('meta_description', 'Konum paylaşan nakliye firmalarını haritada görün. İl veya ilçe ile filtreleyin, firmaya tıklayınca haritada konumu açılsın.')
+@php $bolge = $il ? trim(($ilce !== '' && ! $ilceBos ? $ilce.', ' : '').$il) : null; @endphp
+@section('title', ($bolge ? $bolge.' Nakliye Firmaları Haritası' : 'Nakliye Firmaları Haritası: Bölgenizdeki Nakliyeciler').' - NakliyePark')
+@section('meta_description', $bolge ? $bolge.' bölgesinde adresi olan onaylı nakliye firmalarını haritada görün, yorumlarını okuyun ve doğrudan teklif isteyin.' : 'İl ve ilçe seçin, o bölgede adresi olan onaylı nakliye firmalarını haritada görün. Yorumlarını okuyun, doğrudan teklif isteyin.')
+@section('meta_robots', $il ? 'noindex, follow' : 'index, follow')
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-/* Map container – modern card with soft shadow */
-#firmalar-map-wrap {
-    border-radius: 1.25rem;
-    overflow: hidden;
-    box-shadow: 0 4px 24px -4px rgba(0,0,0,.08), 0 8px 32px -8px rgba(0,0,0,.06);
-    border: 1px solid rgba(0,0,0,.06);
-}
-.dark #firmalar-map-wrap {
-    box-shadow: 0 4px 24px -4px rgba(0,0,0,.25);
-    border-color: rgba(255,255,255,.06);
-}
-#firmalar-map {
-    background: #eef7fb;
-    min-height: 480px;
-}
-.dark #firmalar-map {
-    background: #08293a;
-}
+#firmalar-map { background: #d9edf6; z-index: 0; } .dark #firmalar-map { background: #08293a; }
 /* Zoom controls – pill style */
 #firmalar-map .leaflet-control-zoom {
     border: none !important;
@@ -65,25 +50,15 @@
     border-radius: 6px 0 0 0 !important;
 }
 .dark #firmalar-map .leaflet-control-attribution { background: rgba(24,24,27,.9) !important; }
-/* Custom pin – teardrop with icon */
-.firma-map-marker {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50% 50% 50% 0;
-    background: linear-gradient(145deg, #1587b6 0%, #0b719e 50%, #0a5d83 100%);
-    transform: rotate(-45deg);
-    box-shadow: 0 4px 14px rgba(21, 135, 182,.35), 0 0 0 3px rgba(255,255,255,.9);
-}
-.dark .firma-map-marker { box-shadow: 0 4px 14px rgba(21, 135, 182,.4), 0 0 0 3px rgba(24,24,27,.95); }
-.firma-map-marker-inner {
-    transform: rotate(45deg);
-    color: #fff;
-    font-size: 18px;
-    filter: drop-shadow(0 1px 1px rgba(0,0,0,.2));
-}
+.np-pin { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #0b719e; border: 3px solid #fff; box-shadow: 0 6px 14px -4px rgb(9 42 59 / 0.55); }
+.np-pin b { transform: rotate(45deg); color: #fff; font: 700 15px/1 inherit; font-family: inherit; }
+.np-pin--kurumsal { background: #e8b94a; } .np-pin--kurumsal b { color: #3b2503; }
+.np-pin--yok { background: #5d7683; } .np-pin--canli { border-color: #6ee7a8; }
+.np-pop { padding: 1rem 1.125rem 1.125rem; font-family: inherit; }
+.np-pop strong { display: block; font-size: 1.0625rem; letter-spacing: -0.01em; color: #14212a; } .np-pop span { display: block; margin-top: 2px; font-size: 0.9375rem; color: #55666f; }
+.np-pop a { display: flex; align-items: center; justify-content: center; min-height: 42px; margin-top: 0.5rem; border-radius: 0.75rem; font-size: 0.9375rem; font-weight: 600; text-decoration: none; background: #eef7fb; color: #0a5d83 !important; }
+.np-pop a:first-of-type { margin-top: 0.875rem; background: #0b719e; color: #fff !important; }
+.dark .np-pop strong { color: #fff; } .dark .np-pop span { color: #a1a1aa; }
 /* Popup – clean card */
 #firmalar-map .leaflet-popup-content-wrapper {
     border-radius: 16px;
@@ -104,76 +79,49 @@
 
 @section('content')
 <section class="bg-emerald-950 text-white">
-    <div class="np-wide pt-14 pb-28">
-        <h1 class="np-display np-rise">Haritadaki nakliyeciler</h1>
-        <p class="mt-4 text-lg text-emerald-100 max-w-xl np-rise" style="--n:1">Firmaların bulunduğu şehirleri görün. Canlı konum paylaşmayan firmaların yeri yaklaşıktır.</p>
+    <div class="np-wide pt-12 sm:pt-14 pb-28">
+        <h1 class="np-display np-rise">{{ $bolge ? $bolge.' nakliyecileri' : 'Bölgenizdeki nakliyeciler' }}</h1>
+        <p class="mt-4 text-lg text-emerald-100 max-w-2xl np-rise" style="--n:1">İl ve ilçe seçin, adresi orada olan onaylı firmaları haritada görün.</p>
     </div>
 </section>
 <div class="np-wide -mt-16 relative pb-20">
-    <form method="get" action="{{ route('firmalar.map') }}" class="np-filter p-4 mb-6 flex flex-wrap items-end gap-3">
-        <div class="flex-1 min-w-[12rem]">
-            <label for="filter-city" class="block font-medium mb-1.5">Şehir</label>
-            <select name="city" id="filter-city" class="input-touch min-h-[52px]">
-                <option value="">Tüm şehirler</option>
-                @foreach($cities as $city)
-                    <option value="{{ $city }}" @selected(($filters['city'] ?? '') === $city)>{{ $city }}</option>
-                @endforeach
-            </select>
-        </div>
-        <button type="submit" class="btn-primary min-h-[52px] px-7">Göster</button>
-        <a href="{{ route('firmalar.index') }}" class="btn-secondary min-h-[52px] px-6 inline-flex items-center">Liste görünümü</a>
+    <form method="get" action="{{ route('firmalar.map') }}" class="np-filter np-harita__ara" aria-label="Bölge seçin">
+        @include('partials.yer-alani', ['il' => $il, 'ilce' => $ilce, 'seviye' => 2, 'zorunlu' => false, 'sinif' => 'np-harita__yer'])
+        <button type="submit" class="btn-primary min-h-[54px] px-8">Firmaları göster</button>
+        <a href="{{ route('firmalar.index') }}" class="btn-secondary min-h-[54px] px-6">Liste görünümü</a>
     </form>
+    @if($ilSayilari->isNotEmpty())
+        <p class="np-harita__iller" aria-label="En çok firma olan iller">@if($il)<a href="{{ route('firmalar.map') }}">Tüm Türkiye</a>@endif @foreach($ilSayilari as $ad => $sayi)<a href="{{ route('firmalar.map', ['city' => $ad]) }}" @if($il === $ad) aria-current="true" @endif>{{ $ad }} <b class="tabular-nums">{{ $sayi }}</b></a>@endforeach</p>
+    @endif
+    @if($ilceBos)<p class="mt-5 rounded-2xl bg-kraft-100 dark:bg-zinc-900 px-5 py-4" role="status">{{ $ilce }} ilçesinde kayıtlı firma yok. {{ $il }} ilindeki firmaları gösteriyoruz.</p>@endif
 
-    @if($companiesJson->isEmpty())
-        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-900/50 p-14 text-center">
-            <div class="w-14 h-14 rounded-2xl bg-zinc-200/80 dark:bg-zinc-700/80 flex items-center justify-center mx-auto mb-4 text-zinc-500 dark:text-zinc-400">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-            </div>
-            <p class="text-zinc-600 dark:text-zinc-400 font-medium">Bu filtreye uygun haritada konumu olan firma yok</p>
-            <p class="text-sm text-zinc-500 dark:text-zinc-500 mt-1">Filtreyi temizleyerek tüm firmaları görebilirsiniz.</p>
-            <a href="{{ route('firmalar.map') }}" class="inline-flex items-center gap-2 mt-5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
-                Filtreyi temizle
-            </a>
+    @if($firmalar->isEmpty())
+        <div class="mt-6 rounded-[2rem] bg-kraft-100 dark:bg-zinc-900 px-6 py-12 sm:p-14">
+            <h2 class="np-h2">{{ $il ? $il.' ilinde kayıtlı firma henüz yok' : 'Haritada gösterilecek firma henüz yok' }}</h2>
+            <p class="np-lead mt-3 max-w-2xl">İhale açarsanız başka illerden gelen firmalar da size fiyat verebilir.</p>
+            <div class="mt-7 flex flex-wrap gap-3"><a href="{{ route('ihale.create') }}" class="btn-primary min-h-[52px] px-7">İhale başlat</a>@if($il)<a href="{{ route('firmalar.map') }}" class="btn-secondary min-h-[52px] px-7">Tüm Türkiye</a>@endif</div>
         </div>
     @else
-        <div class="grid lg:grid-cols-[380px_1fr] gap-6 items-stretch">
-            {{-- Sol: Firmalar listesi – modern card --}}
-            <div class="rounded-2xl border border-zinc-200/80 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/80 shadow-sm overflow-hidden flex flex-col order-2 lg:order-1">
-                <div class="px-5 py-4 border-b border-zinc-200/80 dark:border-zinc-700/80 bg-zinc-50/50 dark:bg-zinc-800/30">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-xl font-semibold">Firmalar</h2>
-                        <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-200/80 dark:bg-zinc-700/80 px-2.5 py-1 rounded-lg">{{ $firmalar->count() }}</span>
-                    </div>
-                    <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">Haritada görmek için iğneye basın</p>
-                </div>
-                <div class="flex-1 overflow-y-auto min-h-[320px] max-h-[500px] lg:max-h-[560px]">
-                    @foreach($firmalar as $index => $c)
-                        @php $isCanli = $c->live_location_updated_at && $c->live_location_updated_at->diffInMinutes(now()) <= 15; @endphp
-                        <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors group border-b border-zinc-100 dark:border-zinc-800/80 last:border-b-0">
-                            @include('firmalar.partials.logo', ['firma' => $c, 'boy' => 'w-12 h-12 text-lg'])
-                            <a href="{{ route('firmalar.show', $c) }}" class="min-w-0 flex-1">
-                                <p class="font-medium text-zinc-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate transition-colors">{{ $c->name }}</p>
-                                @if($c->city || $c->district)
-                                    <p class="text-sm text-zinc-500 dark:text-zinc-400 truncate mt-0.5">{{ implode(', ', array_filter([$c->district, $c->city])) }}</p>
-                                @endif
-                            </a>
-                            <button type="button" class="firma-map-focus-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-600 flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 hover:border-emerald-400 hover:bg-emerald-500/10 shrink-0 transition-all" data-index="{{ $index }}" title="Haritada göster" aria-label="Haritada göster">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-                            </button>
-                            @if($isCanli)
-                                <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Canlı
-                                </span>
-                            @endif
-                        </div>
+        <div class="np-harita">
+            <div class="np-harita__liste">
+                <h2 class="px-5 pt-5 pb-3 text-xl font-semibold tracking-tight">{{ $firmalar->count() }} firma</h2>
+                <ul>
+                    @foreach($firmalar as $i => $c)
+                        <li>
+                            @include('firmalar.partials.logo', ['firma' => $c, 'boy' => 'w-14 h-14 text-xl', 'enfazla' => 1.5])
+                            <div class="min-w-0 flex-1">
+                                <a href="{{ route('firmalar.show', $c) }}" class="block font-semibold truncate hover:underline underline-offset-4">{{ $c->name }}</a>
+                                <p class="text-[0.9375rem] text-zinc-600 dark:text-zinc-400 truncate">{{ implode(', ', array_filter([$c->district, $c->city])) }}@if($c->reviews_count > 0), {{ number_format((float) $c->reviews_avg_rating, 1, ',', '.') }} puan @endif</p>
+                                @if($c->harita['canli'])<p class="text-sm font-medium text-[#16805a]">Şu an yolda, canlı konum</p>@endif
+                            </div>
+                            <button type="button" class="np-harita__git" data-index="{{ $i }}" aria-label="{{ $c->name }} firmasını haritada göster">@include('partials.art', ['name' => 'map-pin', 'class' => 'w-7'])</button>
+                        </li>
                     @endforeach
-                </div>
+                </ul>
             </div>
-            {{-- Sağ: Harita – büyük ve öne çıkan --}}
-            <div class="flex flex-col min-h-[480px] order-1 lg:order-2">
-                <div id="firmalar-map-wrap" class="flex-1 rounded-2xl overflow-hidden min-h-[480px] h-[480px] lg:h-[560px]">
-                    <div id="firmalar-map" class="w-full h-full rounded-2xl min-h-[480px]" style="height: 100%; min-height: 480px;" data-companies="{{ $companiesJson->toJson() }}"></div>
-                </div>
+            <div class="np-harita__alan">
+                <div id="firmalar-map" data-noktalar="{{ $noktalar->toJson() }}" role="region" aria-label="Firma haritası"><p class="p-6">Harita yükleniyor. Açılmazsa listedeki firmalara doğrudan girebilirsiniz.</p></div>
+                <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">İğneler ilçe merkezini gösterir. Açık adres firmanın kendi sayfasındadır.</p>
             </div>
         </div>
     @endif
@@ -181,61 +129,34 @@
 @endsection
 
 @push('scripts')
-@if(!$companiesJson->isEmpty())
+@if($firmalar->isNotEmpty())
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function() {
-    var el = document.getElementById('firmalar-map');
+    const el = document.getElementById('firmalar-map');
     if (!el || typeof L === 'undefined') return;
-    var raw = el.getAttribute('data-companies');
-    var companies = [];
-    try { companies = JSON.parse(raw); } catch (e) { return; }
-    if (!companies.length) return;
-    var center = { lat: companies[0].lat, lng: companies[0].lng };
-    if (companies.length > 1) {
-        var sumLat = 0, sumLng = 0;
-        companies.forEach(function(c) { sumLat += c.lat; sumLng += c.lng; });
-        center = { lat: sumLat / companies.length, lng: sumLng / companies.length };
-    }
-    var map = L.map('firmalar-map', { zoomControl: true }).setView([center.lat, center.lng], companies.length > 1 ? 6 : 11);
+    const noktalar = JSON.parse(el.dataset.noktalar);
+    el.replaceChildren();
+    const map = L.map(el, { zoomControl: true, scrollWheelZoom: false });
     map.zoomControl.setPosition('topright');
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19 }).addTo(map);
-    var pinIcon = L.divIcon({
-        className: 'firma-map-marker',
-        html: '<span class="firma-map-marker-inner"><img src="/img/kamyon-yan.webp" alt="" style="width:30px;height:auto"></span>',
-        iconSize: [40, 40],
-        iconAnchor: [20, 40]
+    const yap = (tur, metin, yol) => { const d = document.createElement(tur); d.textContent = metin; if (yol) d.href = yol; return d; };
+    const igneler = noktalar.map((n) => {
+        const b = document.createElement('b');
+        b.textContent = (n.name || 'F').trim().charAt(0).toLocaleUpperCase('tr');
+        const icon = L.divIcon({ className: '', html: '<div class="np-pin np-pin--' + (n.duzey || 'yok') + (n.canli ? ' np-pin--canli' : '') + '">' + b.outerHTML + '</div>', iconSize: [40, 40], iconAnchor: [20, 46], popupAnchor: [0, -42] });
+        const kutu = document.createElement('div');
+        kutu.className = 'np-pop';
+        kutu.append(yap('strong', n.name), yap('span', n.yer), yap('a', 'Teklif iste', n.teklif), yap('a', 'Firma sayfası', n.url));
+        return L.marker([n.lat, n.lng], { icon, title: n.name }).addTo(map).bindPopup(kutu, { maxWidth: 280, minWidth: 220 });
     });
-    var bounds = [];
-    window.firmaMapMarkers = [];
-    companies.forEach(function(c) {
-        var name = (c.name || 'Firma').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        var city = (c.city || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        var url = (c.url || '#').replace(/"/g, '&quot;');
-        var popHtml = '<div style="padding:16px 18px; font-family:inherit;">' +
-            '<p style="margin:0; font-weight:600; color:#18181b; font-size:15px; letter-spacing:-0.01em;">' + name + '</p>' +
-            (city ? '<p style="margin:6px 0 0; font-size:13px; color:#71717a;">' + city + '</p>' : '') +
-            '<a href="' + url + '" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#0b719e,#0a5d83); color:#fff; font-size:13px; font-weight:600; text-decoration:none; box-shadow:0 2px 8px rgba(21, 135, 182,.3);">Firma sayfası</a>' +
-            '</div>';
-        var m = L.marker([c.lat, c.lng], { icon: pinIcon }).addTo(map);
-        m.bindPopup(popHtml, { maxWidth: 280, minWidth: 220 });
-        window.firmaMapMarkers.push(m);
-        bounds.push([c.lat, c.lng]);
-    });
-    if (bounds.length > 1) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
-    window.firmaMap = map;
-    document.querySelectorAll('.firma-map-focus-btn').forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            var i = parseInt(btn.getAttribute('data-index'), 10);
-            if (!isNaN(i) && window.firmaMapMarkers && window.firmaMapMarkers[i]) {
-                var marker = window.firmaMapMarkers[i];
-                var latLng = marker.getLatLng();
-                map.setView([latLng.lat, latLng.lng], 15);
-                marker.openPopup();
-            }
-        });
-    });
+    map.fitBounds(noktalar.map((n) => [n.lat, n.lng]), { padding: [50, 50], maxZoom: 11 });
+    document.querySelectorAll('.np-harita__git').forEach((d) => d.addEventListener('click', () => {
+        const m = igneler[+d.dataset.index];
+        map.setView(m.getLatLng(), 13);
+        m.openPopup();
+        if (innerWidth < 1024) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }));
 })();
 </script>
 @endif

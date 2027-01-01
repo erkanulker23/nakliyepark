@@ -23,8 +23,8 @@
     <div class="np-wide flex items-center justify-between gap-4 h-16 sm:h-[72px]">
         <a href="{{ url('/') }}" class="site-brand flex items-center shrink-0" aria-label="NakliyePark ana sayfa">
             @if(!empty($site_logo_url) || !empty($site_logo_dark_url ?? null))
-                @if(!empty($site_logo_url))<img src="{{ $site_logo_url }}" alt="NakliyePark" class="h-10 sm:h-11 w-auto max-w-[180px] object-contain dark:hidden" fetchpriority="high" width="180" height="44">@endif
-                <img src="{{ ($site_logo_dark_url ?? null) ?: $site_logo_url }}" alt="NakliyePark" class="h-10 sm:h-11 w-auto max-w-[180px] object-contain hidden dark:block" width="180" height="44">
+                @if(!empty($site_logo_url))<img src="{{ $site_logo_url }}" alt="NakliyePark" class="h-11 sm:h-14 w-auto max-w-[230px] object-contain dark:hidden" fetchpriority="high" width="180" height="44">@endif
+                <img src="{{ ($site_logo_dark_url ?? null) ?: $site_logo_url }}" alt="NakliyePark" class="h-11 sm:h-14 w-auto max-w-[230px] object-contain hidden dark:block" width="180" height="44">
             @else
                 <span class="text-xl tracking-tight text-zinc-800 dark:text-white">nakliye<strong class="font-bold text-emerald-600 dark:text-emerald-400">park</strong></span>
             @endif

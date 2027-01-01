@@ -12,10 +12,17 @@ use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::withCount(['ihaleler', 'reviews'])->with('company')->latest()->paginate(20);
-        return view('admin.users.index', compact('users'));
+        $filters = $request->only(['q', 'role', 'days', 'blocked']);
+        $users = User::withCount(['ihaleler', 'reviews'])->with('company')
+            ->when($filters['q'] ?? null, fn ($s, $q) => $s->where(fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('email', 'like', "%{$q}%")->orWhere('phone', 'like', "%{$q}%")->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))))
+            ->when(in_array($filters['role'] ?? null, ['admin', 'musteri', 'nakliyeci'], true), fn ($s) => $s->where('role', $filters['role']))
+            ->when((int) ($filters['days'] ?? 0) > 0, fn ($s) => $s->where('created_at', '>=', now()->subDays((int) $filters['days'])))
+            ->when(($filters['blocked'] ?? '') === '1', fn ($s) => $s->whereNotNull('blocked_at'))
+            ->latest()->paginate(20)->withQueryString();
+
+        return view('admin.users.index', compact('users', 'filters'));
     }
 
     public function create()
@@ -79,13 +86,13 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email,' . $user->id,
             'role' => 'required|in:admin,musteri,nakliyeci',
             'phone' => 'nullable|string|max:20',
+            'password' => 'nullable|string|min:8|confirmed',
         ]);
         if ($user->isAdmin() && $request->role !== 'admin' && User::where('role', 'admin')->count() <= 1) {
             return back()->with('error', 'Son yöneticinin rolü değiştirilemez.');
         }
         $user->update($request->only(['name', 'email', 'role', 'phone']));
         if ($request->filled('password')) {
-            $request->validate(['password' => 'min:8|confirmed']);
             $user->update(['password' => bcrypt($request->password)]);
         }
         return redirect()->route('admin.users.index')->with('success', 'Kullanıcı güncellendi.');

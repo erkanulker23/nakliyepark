@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Taşınma Rehberi ve Nakliyat Blogu - NakliyePark')
-@section('meta_description', 'Taşınma hazırlığı, nakliyat fiyatları ve doğru firma seçimi üzerine her hafta yeni rehber yazılar.')
+@php $buKategori = $selectedCategory ? $categories->firstWhere('slug', $selectedCategory) : null; @endphp
+@section('title', ($buKategori ? $buKategori->name.' Yazıları - Taşınma Rehberi' : 'Taşınma Rehberi ve Nakliyat Blogu').' - NakliyePark')
+@section('meta_description', $buKategori ? $buKategori->name.' konusundaki taşınma ve nakliyat yazıları. Hazırlık, fiyat ve firma seçimi için pratik bilgiler.' : 'Taşınma hazırlığı, nakliyat fiyatları ve doğru firma seçimi üzerine rehber yazılar. Taşınmadan önce bilmeniz gerekenler.')
+@if($buKategori)@section('canonical_url', route('blog.index', ['category' => $buKategori->slug]))@elseif($selectedCategory)@section('meta_robots', 'noindex, follow')@endif
 @if(($searchQuery ?? '') !== '')@section('meta_robots', 'noindex, follow')@endif
 
 @section('content')
@@ -9,7 +11,7 @@
 <section class="bg-kraft-100 dark:bg-zinc-900 overflow-hidden">
     <div class="np-wide pt-12 sm:pt-16 grid lg:grid-cols-[minmax(0,1fr)_auto] gap-8 items-end">
         <div class="pb-12 sm:pb-16">
-            <h1 class="np-display">Taşınma rehberi</h1>
+            <h1 class="np-display">{{ $buKategori->name ?? 'Taşınma rehberi' }}</h1>
             <p class="np-lead mt-4 max-w-xl !text-zinc-700 dark:!text-zinc-300">Fiyatlar, paketleme, firma seçimi. Her hafta yeni bir yazı.</p>
             <form action="{{ route('blog.index') }}" method="get" role="search" class="mt-7 flex gap-2 max-w-lg">
                 <label for="blog-q" class="sr-only">Yazılarda ara</label>

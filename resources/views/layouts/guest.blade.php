@@ -8,21 +8,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     @php
-        $seo_title = trim((string) ($__env->yieldContent('title') ?? 'NakliyePark'));
-        $seo_description = trim((string) ($__env->yieldContent('meta_description') ?? config('seo.default_description')));
+        $seo_title = html_entity_decode(trim((string) $__env->yieldContent('title')), ENT_QUOTES);
+        $seo_description = html_entity_decode(trim((string) $__env->yieldContent('meta_description')), ENT_QUOTES) ?: config('seo.default_description');
         $canonical_url = url()->current();
-        $og_image = asset('icons/icon-192.png');
-        $meta_robots = 'index, follow';
+        $og_image = asset('img/paylasim.jpg');
+        $meta_robots = request()->routeIs('register') ? 'index, follow' : 'noindex, follow';
     @endphp
     <title>{{ $seo_title ?: 'NakliyePark' }}</title>
     @include('layouts.partials.seo-meta')
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    @if(!empty($site_favicon_url ?? null))
-        <link rel="icon" type="image/x-icon" href="{{ $site_favicon_url }}">
-        <link rel="shortcut icon" href="{{ $site_favicon_url }}">
-    @else
-        <link rel="icon" href="{{ asset('icons/icon-192.png') }}">
-    @endif
+    @include('layouts.partials.icons')
     @include('layouts.partials.structured-data')
     @if(!empty($adsense_meta_tag ?? null)){!! $adsense_meta_tag !!}@endif
     @if(!empty($adsense_code_snippet ?? null)){!! $adsense_code_snippet !!}@endif

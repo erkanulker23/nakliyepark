@@ -52,6 +52,9 @@ class SettingController extends Controller
             'tool_moving_calendar_meta_title' => Setting::get('tool_moving_calendar_meta_title', ''),
             'tool_moving_calendar_meta_description' => Setting::get('tool_moving_calendar_meta_description', ''),
             'tool_moving_calendar_content' => Setting::get('tool_moving_calendar_content', ''),
+            'tool_price_estimator_meta_title' => Setting::get('tool_price_estimator_meta_title', ''),
+            'tool_price_estimator_meta_description' => Setting::get('tool_price_estimator_meta_description', ''),
+            'tool_price_estimator_content' => Setting::get('tool_price_estimator_content', ''),
             'custom_header_html' => Setting::get('custom_header_html', ''),
             'custom_footer_html' => Setting::get('custom_footer_html', ''),
             'custom_scripts' => Setting::get('custom_scripts', ''),
@@ -102,7 +105,7 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         $section = $request->input('settings_section');
-
+        abort_unless(in_array($section, ['mail', 'commission', 'site', 'style', 'contact', 'api', 'payment'], true), 422, 'Ayar bölümü belirtilmedi.');
         $request->validate([
             'mail_mailer' => 'nullable|in:smtp,sendmail,log',
             'mail_from_name' => 'nullable|string|max:255',
@@ -118,7 +121,7 @@ class SettingController extends Controller
             'site_meta_keywords' => 'nullable|string|max:500',
             'site_logo' => 'nullable|image|mimes:jpeg,png,gif,webp,svg|max:2048',
             'site_logo_dark' => 'nullable|image|mimes:jpeg,png,gif,webp,svg|max:2048',
-            'site_favicon' => 'nullable|file|max:1024',
+            'site_favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg,webp|max:1024',
             'seo_google_verification' => 'nullable|string|max:500',
             'seo_yandex_verification' => 'nullable|string|max:500',
             'seo_bing_verification' => 'nullable|string|max:500',
@@ -140,7 +143,7 @@ class SettingController extends Controller
         ]);
 
         // Sadece ilgili sekme alanlarını güncelle (tab sistemi)
-        if ($section === 'mail' || $section === null) {
+        if ($section === 'mail') {
             $keys = ['mail_mailer', 'mail_from_name', 'mail_from_address', 'mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_encryption'];
             foreach ($keys as $key) {
                 $value = $request->input($key);
@@ -154,13 +157,13 @@ class SettingController extends Controller
         }
 
         if ($section === 'commission') {
-            if ($request->has('commission_rate') && $request->commission_rate !== '') {
+            if ($request->filled('commission_rate')) {
                 Setting::set('commission_rate', $request->commission_rate, 'general');
             }
             return back()->with('success', 'Komisyon kaydedildi.');
         }
 
-        if ($section === 'site' || $section === null) {
+        if ($section === 'site') {
             Setting::set('show_firmalar_page', $request->boolean('show_firmalar_page') ? '1' : '0', 'general');
             Setting::set('show_defter_page', $request->boolean('show_defter_page') ? '1' : '0', 'general');
             Setting::set('show_pazaryeri_page', $request->boolean('show_pazaryeri_page') ? '1' : '0', 'general');
@@ -197,7 +200,7 @@ class SettingController extends Controller
             }
         }
 
-        if ($section === 'style' || $section === null) {
+        if ($section === 'style') {
             Setting::set('custom_header_html', $request->input('custom_header_html') ?? '', 'style');
             Setting::set('custom_footer_html', $request->input('custom_footer_html') ?? '', 'style');
             Setting::set('custom_scripts', $request->input('custom_scripts') ?? '', 'style');
@@ -324,6 +327,7 @@ class SettingController extends Controller
 
     public function updatePackages(Request $request)
     {
+        $request->validate(collect(config('nakliyepark.nakliyeci_paketler', []))->flatMap(fn ($p) => ["paket_{$p['id']}_name" => 'required|string|max:60', "paket_{$p['id']}_price" => 'required|integer|min:0|max:1000000', "paket_{$p['id']}_teklif_limit" => 'required|integer|min:1|max:100000'])->all(), [], collect(config('nakliyepark.nakliyeci_paketler', []))->flatMap(fn ($p) => ["paket_{$p['id']}_name" => $p['name'].' adı', "paket_{$p['id']}_price" => $p['name'].' fiyatı', "paket_{$p['id']}_teklif_limit" => $p['name'].' teklif hakkı'])->all());
         $defaults = config('nakliyepark.nakliyeci_paketler', []);
         $packages = [];
         foreach ($defaults as $index => $def) {
@@ -359,6 +363,10 @@ class SettingController extends Controller
         }
         $request->validate($rules);
         foreach ($keys as $key) {
+            // Formda olmayan alan silinmez
+            if (! $request->has($key)) {
+                continue;
+            }
             Setting::set($key, $request->input($key) ?? '', 'tools');
         }
         return back()->with('success', 'Araç sayfaları içerikleri kaydedildi.');

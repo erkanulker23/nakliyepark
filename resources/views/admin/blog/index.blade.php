@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between gap-4 mb-6">
-    <form method="get" action="{{ route('admin.blog.index') }}" class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+    <form method="get" action="{{ route('admin.blog.index') }}" class="adm-ara">
         <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Başlık, slug veya içerik ara..." class="admin-input py-2 w-52 text-sm">
         <select name="category_id" class="admin-input py-2 w-40 text-sm">
             <option value="">Tüm kategoriler</option>
@@ -24,7 +24,7 @@
             <option value="1" {{ (isset($filters['featured']) && $filters['featured'] === '1') ? 'selected' : '' }}>Evet</option>
             <option value="0" {{ (isset($filters['featured']) && $filters['featured'] === '0') ? 'selected' : '' }}>Hayır</option>
         </select>
-        <button type="submit" class="admin-btn-secondary text-sm py-2">Filtrele / Ara</button>
+        <button type="submit" class="admin-btn-secondary text-sm py-2">Filtrele</button>
         @if(array_filter($filters ?? []))
             <a href="{{ route('admin.blog.index') }}" class="text-slate-500 hover:underline text-sm py-2">Temizle</a>
         @endif

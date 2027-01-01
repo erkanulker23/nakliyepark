@@ -1,5 +1,6 @@
 import './bootstrap';
 import './motion';
+import './yer';
 
 // PWA: Register Service Worker for "Add to Home Screen"
 if ('serviceWorker' in navigator) {
@@ -209,3 +210,5 @@ if (document.readyState === 'loading') {
   initHeader();
   initPhoneMask();
 }
+
+import './toplu.js';

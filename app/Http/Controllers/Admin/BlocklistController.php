@@ -57,7 +57,7 @@ class BlocklistController extends Controller
     public function storeIp(Request $request)
     {
         $request->validate([
-            'ip' => 'required|string|max:45',
+            'ip' => 'required|ip',
             'reason' => 'nullable|string|max:255',
         ]);
         $ip = trim($request->ip);

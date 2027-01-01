@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /admin/
+Disallow: /yonetici/
+Disallow: /musteri/
+Disallow: /nakliyeci/
+Disallow: /api/
+
+Sitemap: https://nakliyepark.com/sitemap.xml

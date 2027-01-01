@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Nakliyat Defteri - NakliyePark')
+@section('title', 'Nakliyat Defteri: Yük ve Boş Dönüş İlanları - NakliyePark')
 @section('meta_description', 'Nakliyat defteri: Yük ilanları ve boş dönüş ilanları. Nakliye firmaları yük ve dönüş ilanlarını burada paylaşır. Ücretsiz ilan verin.')
 
 @section('content')
@@ -56,14 +56,14 @@
         <div class="min-w-0 space-y-4">
             @forelse($ilanlar as $ilan)
                 @php $gold = $ilan->company->hasPackage(); @endphp
-                <article class="np-ledger {{ $gold ? 'is-gold' : '' }}">
+                <article class="np-ledger {{ $gold ? 'np-hat--'.$ilan->company->paketDuzeyi() : '' }}">
                     <div class="flex items-center gap-3">
-                        @include('firmalar.partials.logo', ['firma' => $ilan->company, 'boy' => 'w-12 h-12 text-lg', 'renk' => $gold ? 'np-goldfill' : 'bg-emerald-600 text-white'])
+                        @include('firmalar.partials.logo', ['firma' => $ilan->company, 'boy' => 'w-12 h-12 text-lg', 'renk' => $gold ? 'np-dolgu--'.$ilan->company->paketDuzeyi() : 'bg-emerald-600 text-white'])
                         <div class="min-w-0 flex-1">
                             @if($show_firmalar_page ?? true)<a href="{{ route('firmalar.show', $ilan->company) }}" class="font-semibold hover:underline underline-offset-4">{{ $ilan->company->name }}</a>@else<span class="font-semibold">{{ $ilan->company->name }}</span>@endif
                             <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $ilan->created_at->locale('tr')->diffForHumans() }}</p>
                         </div>
-                        @if($gold)@include('firmalar.partials.gold-seal')@endif
+                        @if($gold)@include('firmalar.partials.gold-seal', ['firma' => $ilan->company, 'class' => 'np-seal--k'])@endif
                     </div>
                     <p class="np-ledger__route"><a href="{{ route('defter.show', $ilan) }}">{{ $ilan->from_city }}</a><span class="np-ledger__line" aria-hidden="true"></span><span class="sr-only">varış</span><a href="{{ route('defter.show', $ilan) }}">{{ $ilan->to_city }}</a></p>
                     @if($ilan->description)<p class="leading-relaxed whitespace-pre-line text-zinc-700 dark:text-zinc-300">{{ $ilan->description }}</p>@endif
@@ -128,22 +128,10 @@
             @endforeach
             @if(($show_firmalar_page ?? true) && $goldFirmalar->isNotEmpty())
                 <section aria-labelledby="gold-defter">
-                    <h2 id="gold-defter" class="text-2xl font-semibold tracking-[-0.025em]">Gold firmalar</h2>
+                    <h2 id="gold-defter" class="text-2xl font-semibold tracking-[-0.025em]">Öne çıkan firmalar</h2>
                     <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-1 gap-4" data-stagger>
                         @foreach($goldFirmalar as $firma)
-                            <article class="np-gold np-gold--mini">
-                                <div class="np-gold__in">
-                                    <div class="flex items-center gap-4">
-                                        @include('firmalar.partials.logo', ['firma' => $firma, 'boy' => 'w-16 h-16 text-2xl', 'renk' => 'np-goldfill'])
-                                        <div class="min-w-0">
-                                            <h3 class="text-lg font-semibold tracking-tight leading-snug"><a href="{{ route('firmalar.show', $firma) }}" class="after:absolute after:inset-0">{{ $firma->name }}</a></h3>
-                                            <p class="text-emerald-200">{{ $firma->city ?: 'Türkiye geneli' }}</p>
-                                        </div>
-                                    </div>
-                                    @if($firma->reviews_count > 0)<p class="mt-4 flex items-center gap-2 text-sm"><span class="np-stars text-base" style="--p:{{ round((float) $firma->reviews_avg_rating * 20) }}%" aria-hidden="true">★★★★★</span><b class="tabular-nums">{{ number_format((float) $firma->reviews_avg_rating, 1, ',', '.') }}</b><span class="text-emerald-200">{{ $firma->reviews_count }} yorum</span></p>@endif
-                                    <a href="{{ route('ihale.create', ['for_company' => $firma->id]) }}" class="np-goldbtn relative z-10 mt-5">Teklif iste</a>
-                                </div>
-                            </article>
+                            @include('firmalar.partials.gold-card', ['mini' => true])
                         @endforeach
                     </div>
                 </section>

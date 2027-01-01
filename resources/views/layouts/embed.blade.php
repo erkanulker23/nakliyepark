@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Hacim Hesaplama - NakliyePark</title>
+    <meta name="robots" content="noindex, follow">
+    <title>@yield('title', 'Hesaplama aracı') - NakliyePark</title>
+    @include('layouts.partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>(function(){var s=localStorage.getItem('site-theme');if(s==='dark')document.documentElement.classList.add('dark');else if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.remove('dark');})();</script>
     @stack('styles')

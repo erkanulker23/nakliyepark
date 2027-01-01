@@ -29,7 +29,7 @@ class BlogCategoryController extends Controller
             'sort_order' => 'nullable|integer|min:0',
         ]);
         if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['name']);
+            $data['slug'] = $this->bosAdres($data['name']);
         }
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         BlogCategory::create($data);
@@ -50,7 +50,7 @@ class BlogCategoryController extends Controller
             'sort_order' => 'nullable|integer|min:0',
         ]);
         if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['name']);
+            $data['slug'] = $this->bosAdres($data['name'], $blog_category->id);
         }
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         $blog_category->update($data);
@@ -62,5 +62,14 @@ class BlogCategoryController extends Controller
         $blog_category->posts()->update(['category_id' => null]);
         $blog_category->delete();
         return redirect()->route('admin.blog-categories.index')->with('success', 'Kategori silindi.');
+    }
+
+    /** Aynı başlık ikinci kez kullanılırsa adresin sonuna sayı ekler. */
+    private function bosAdres(string $baslik, ?int $haric = null): string
+    {
+        $kok = Str::slug($baslik) ?: 'yazi';
+        for ($i = 1, $adres = $kok; BlogCategory::where('slug', $adres)->when($haric, fn ($q) => $q->where('id', '!=', $haric))->exists(); $adres = $kok.'-'.++$i);
+
+        return $adres;
     }
 }

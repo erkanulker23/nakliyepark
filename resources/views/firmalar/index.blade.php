@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Nakliye Firmaları - NakliyePark')
-@section('meta_description', 'Onaylı nakliye firmaları listesi. Evden eve nakliyat, şehirler arası ve ofis taşıma firmalarını şehre göre bulun, yorumları okuyun, doğrudan teklif isteyin.')
+@php $sehir = \App\Services\TurkiyeKonum::ilAdi($filters['city'] ?? null); $sadeceSehir = $sehir && empty($filters['q']) && empty($filters['service']) && $firmalar->total() > 0; @endphp
+@section('title', ($sadeceSehir ? $sehir.' Evden Eve Nakliyat Firmaları' : 'Evden Eve Nakliyat Firmaları: Yorumlar ve Teklif').' - NakliyePark')
+@section('meta_description', $sadeceSehir ? $sehir.' ilindeki '.$firmalar->total().' onaylı nakliye firması. Yorumlarını okuyun, hizmetlerini karşılaştırın ve beğendiğiniz firmadan doğrudan teklif isteyin.' : 'Onaylı nakliye firmaları listesi. Evden eve nakliyat, şehirler arası ve ofis taşıma firmalarını şehre göre bulun, yorumları okuyun, doğrudan teklif isteyin.')
+@if($sadeceSehir)@section('canonical_url', route('firmalar.index', ['city' => $sehir]))@elseif(collect($filters)->filter()->isNotEmpty())@section('meta_robots', 'noindex, follow')@endif
+@push('structured_data')
+<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Nakliye firmaları', 'numberOfItems' => $firmalar->count(), 'itemListElement' => $firmalar->values()->map(fn ($f, $i) => ['@type' => 'ListItem', 'position' => $firmalar->firstItem() + $i, 'name' => $f->name, 'url' => route('firmalar.show', $f)])->all()], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endpush
 
 @section('content')
 @php
@@ -10,7 +15,7 @@
 @endphp
 <section class="bg-emerald-950 text-white overflow-hidden">
     <div class="np-wide pt-12 sm:pt-16 pb-24 sm:pb-28 relative">
-        <h1 class="np-display max-w-4xl np-rise">Nakliye firmanızı seçin</h1>
+        <h1 class="np-display max-w-4xl np-rise">{{ $sadeceSehir ? $sehir.' nakliye firmaları' : 'Nakliye firmanızı seçin' }}</h1>
         <p class="mt-4 max-w-xl text-lg text-emerald-100 np-rise" style="--n:1">Listedeki her firma tarafımızca onaylandı. Yorumlarını okuyun, beğendiğinizden doğrudan teklif isteyin.</p>
         <a href="{{ route('firmalar.map') }}" class="btn-touch mt-6 bg-white/10 hover:bg-white/20 text-white min-h-[48px] np-rise" style="--n:2">Haritada göster</a>
         <div class="hidden xl:block absolute right-12 bottom-12 np-floaty">@include('partials.art', ['name' => 'kamyon', 'class' => 'w-[34rem]'])</div>
@@ -38,9 +43,12 @@
 
     @if($goldlar->isNotEmpty())
         <section class="mt-14" aria-labelledby="gold-baslik">
-            <h2 id="gold-baslik" class="np-h1">Gold firmalar</h2>
-            <p class="np-lead mt-3">Ücretli üyeliği olan, listede öne çıkan firmalar.</p>
-            <div class="np-golds mt-8" data-stagger>@foreach($goldlar as $firma)@include('firmalar.partials.gold-card')@endforeach</div>
+            <h2 id="gold-baslik" class="np-h1">Öne çıkan firmalar</h2>
+            <p class="np-lead mt-3">Ücretli üyeliği olan firmalar. Sıra, üyelik paketine göredir.</p>
+            @foreach(['kurumsal', 'profesyonel', 'baslangic'] as $duzey)
+                @php $grup = $goldlar->filter(fn ($f) => $f->paketDuzeyi() === $duzey); @endphp
+                @if($grup->isNotEmpty())<div class="np-golds np-golds--{{ $duzey }} mt-6" data-stagger>@foreach($grup as $firma)@include('firmalar.partials.gold-card')@endforeach</div>@endif
+            @endforeach
         </section>
     @endif
 
@@ -66,7 +74,7 @@
     <section class="mt-16 np-goldband">
         <div>
             <h2 class="np-h1 !text-inherit">Firmanız burada, en üstte olsun</h2>
-            <p class="mt-3 text-lg max-w-xl">Gold firmalar listede ilk sırada çıkar ve kartlarında "Teklif iste" düğmesi olur.</p>
+            <p class="mt-3 text-lg max-w-xl">Üye paketi olan firmalar listede üstte çıkar, rozet taşır ve kartlarından doğrudan teklif alır.</p>
         </div>
         <a href="{{ auth()->user()?->isNakliyeci() ? route('nakliyeci.paketler.index') : route('register', ['role' => 'nakliyeci']) }}" class="btn-touch bg-zinc-900 text-white hover:bg-black min-h-[56px] px-8 text-lg">{{ auth()->user()?->isNakliyeci() ? 'Paketleri gör' : 'Firmamı kaydet' }}</a>
     </section>

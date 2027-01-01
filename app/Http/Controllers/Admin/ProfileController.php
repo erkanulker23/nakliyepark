@@ -19,10 +19,10 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:8|confirmed',
         ]);
         $user->update($request->only(['name', 'email']));
         if ($request->filled('password')) {
-            $request->validate(['password' => 'min:8|confirmed']);
             $user->update(['password' => bcrypt($request->password)]);
         }
         return back()->with('success', 'Profil güncellendi.');

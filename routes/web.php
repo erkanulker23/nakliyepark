@@ -67,14 +67,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+Route::get('/llms.txt', [\App\Http\Controllers\SitemapController::class, 'llms'])->name('llms');
 Route::get('/ads.txt', function () {
     $content = \App\Models\Setting::get('ads_txt_content', '');
     return response($content ?: "# Ads.txt boş veya henüz ayarlanmadı\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 })->name('ads.txt');
 
-// Türkiye il, ilçe, mahalle API (api.turkiyeapi.dev proxy)
-Route::get('/api/turkey/provinces', [TurkeyLocationController::class, 'provinces'])->middleware('throttle:60,1,w1-')->name('api.turkey.provinces');
-Route::get('/api/turkey/districts', [TurkeyLocationController::class, 'districts'])->middleware('throttle:60,1,w2-')->name('api.turkey.districts');
+// İl, ilçe, mahalle listeleri (veri site içinde: resources/data/turkiye)
+Route::get('/api/turkey/provinces', [TurkeyLocationController::class, 'provinces'])->middleware('throttle:300,1,w1-')->name('api.turkey.provinces');
+Route::get('/api/turkey/districts', [TurkeyLocationController::class, 'districts'])->middleware('throttle:300,1,w2-')->name('api.turkey.districts');
 Route::get('/api/geocode', GeocodeController::class)->middleware('throttle:30,1,w3-')->name('api.geocode');
 Route::get('/api/tools/distance-history', [ToolController::class, 'distanceHistory'])->name('api.tools.distance-history');
 Route::post('/api/tools/distance-history', [ToolController::class, 'storeDistanceHistory'])->name('api.tools.distance-history.store')->middleware('throttle:30,1,w4-');

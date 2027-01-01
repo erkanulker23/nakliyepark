@@ -34,7 +34,7 @@
 
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <div class="flex flex-wrap items-center gap-3">
-        <form method="get" action="{{ route('admin.reklam-alanlari.index') }}" class="flex flex-wrap items-center gap-2">
+        <form method="get" action="{{ route('admin.reklam-alanlari.index') }}" class="adm-ara">
             <select name="sayfa" class="admin-input py-2 text-sm w-auto" onchange="this.form.submit()">
                 <option value="">Tüm sayfalar</option>
                 @foreach(\App\Models\AdZone::sayfaSecenekleri() as $key => $label)

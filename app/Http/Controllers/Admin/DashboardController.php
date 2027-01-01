@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
 use App\Models\Company;
-use App\Models\CompanyVehicleImage;
 use App\Models\Dispute;
 use App\Models\Ihale;
+use App\Models\SiteContactMessage;
 use App\Models\Teklif;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -17,25 +17,35 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Yönetici kararı bekleyen işler: tek listede, en eskisi üstte
-        $todo = collect()
-            ->concat(Ihale::where('status', 'pending')->oldest()->take(10)->get()->map(fn ($i) => $this->task('İhale onayı', trim($i->from_city.' → '.$i->to_city, ' →'), route('admin.ihaleler.show', $i), $i->created_at)))
-            ->concat(Company::whereNull('approved_at')->whereNull('blocked_at')->oldest()->take(10)->get()->map(fn ($c) => $this->task('Yeni firma', $c->name, route('admin.companies.edit', $c), $c->created_at)))
-            ->concat(Company::whereNotNull('pending_changes_at')->oldest('pending_changes_at')->take(10)->get()->map(fn ($c) => $this->task('Firma değişikliği', $c->name, route('admin.companies.edit', $c), $c->pending_changes_at)))
-            ->concat(Teklif::with('company')->whereNotNull('pending_amount')->oldest('updated_at')->take(10)->get()->map(fn ($t) => $this->task('Teklif değişikliği', ($t->company?->name ?? 'Firma').', '.number_format((float) $t->pending_amount, 0, ',', '.').' ₺', route('admin.teklifler.edit', $t), $t->updated_at)))
-            ->concat(Dispute::with('ihale')->whereIn('status', ['open', 'admin_review'])->oldest()->take(10)->get()->map(fn ($d) => $this->task('Uyuşmazlık', $d->ihale ? $d->ihale->from_city.' → '.$d->ihale->to_city : '#'.$d->id, route('admin.disputes.show', $d), $d->created_at)))
-            ->concat(Company::whereHas('vehicleImages', fn ($q) => $q->whereNull('approved_at'))->take(10)->get()->map(fn ($c) => $this->task('Galeri görseli', $c->name, route('admin.companies.edit', $c), $c->updated_at)))
-            ->sortBy('at')->values();
+        // Yönetici kararı bekleyen işler: tek listede, en eskisi üstte. Sayı gerçek toplamdır, listede ilk 12'si görünür.
+        $kaynak = [
+            [Ihale::where('status', 'pending')->oldest(), fn ($i) => $this->task('İhale onayı', trim($i->from_city.' → '.$i->to_city, ' →'), route('admin.ihaleler.show', $i), $i->created_at)],
+            [Company::with('user')->whereNull('approved_at')->whereNull('blocked_at')->oldest(), fn ($c) => $this->task('Yeni firma', $c->name, route('admin.companies.edit', $c), $c->created_at)],
+            [Company::whereNotNull('pending_changes_at')->oldest('pending_changes_at'), fn ($c) => $this->task('Firma değişikliği', $c->name, route('admin.companies.edit', $c), $c->pending_changes_at)],
+            [Teklif::with('company')->whereNotNull('pending_amount')->oldest('updated_at'), fn ($t) => $this->task('Teklif değişikliği', ($t->company?->name ?? 'Firma').', '.number_format((float) $t->pending_amount, 0, ',', '.').' ₺', route('admin.teklifler.edit', $t), $t->updated_at)],
+            [Dispute::with('ihale')->whereIn('status', ['open', 'admin_review'])->oldest(), fn ($d) => $this->task('Uyuşmazlık', $d->ihale ? $d->ihale->from_city.' → '.$d->ihale->to_city : '#'.$d->id, route('admin.disputes.show', $d), $d->created_at)],
+            [Company::whereHas('vehicleImages', fn ($q) => $q->whereNull('approved_at')), fn ($c) => $this->task('Galeri görseli', $c->name, route('admin.companies.edit', $c), $c->updated_at)],
+            [SiteContactMessage::whereNull('read_at')->oldest(), fn ($m) => $this->task('İletişim mesajı', $m->name.($m->subject ? ', '.$m->subject : ''), route('admin.site-contact-messages.show', $m), $m->created_at)],
+        ];
+        $todo = collect();
+        $todoSayisi = 0;
+        foreach ($kaynak as [$sorgu, $cevir]) {
+            $todoSayisi += (clone $sorgu)->count();
+            $todo = $todo->concat($sorgu->take(12)->get()->map($cevir));
+        }
+        $todo = $todo->sortBy('at')->values();
 
+        $hafta = now()->subDays(7);
         $counts = [
             ['Açık ihale', Ihale::where('status', 'published')->count(), route('admin.ihaleler.index', ['status' => 'published'])],
-            ['Bu hafta gelen teklif', Teklif::where('created_at', '>=', now()->subDays(7))->count(), route('admin.teklifler.index')],
-            ['Onaylı firma', Company::whereNotNull('approved_at')->count(), route('admin.companies.index')],
-            ['Bu hafta yeni üye', User::where('created_at', '>=', now()->subDays(7))->count(), route('admin.users.index')],
+            ['Son 7 günde gelen teklif', Teklif::where('created_at', '>=', $hafta->copy()->startOfDay())->count(), route('admin.teklifler.index', ['date_from' => $hafta->toDateString()])],
+            ['Onaylı firma', Company::whereNotNull('approved_at')->count(), route('admin.companies.index', ['approved' => 1])],
+            ['Son 7 günde yeni üye', User::where('created_at', '>=', $hafta)->count(), route('admin.users.index', ['days' => 7])],
         ];
 
         return view('admin.dashboard', [
             'todo' => $todo,
+            'todoSayisi' => $todoSayisi,
             'counts' => $counts,
             'health' => $this->health(),
             'recentIhaleler' => Ihale::withCount('teklifler')->latest()->take(6)->get(),

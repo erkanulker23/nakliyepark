@@ -17,14 +17,8 @@
                 </select>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="admin-form-group">
-                    <label class="admin-label">Nereden (şehir) *</label>
-                    <input type="text" name="from_city" value="{{ old('from_city') }}" required class="admin-input">
-                </div>
-                <div class="admin-form-group">
-                    <label class="admin-label">Nereye (şehir) *</label>
-                    <input type="text" name="to_city" value="{{ old('to_city') }}" required class="admin-input">
-                </div>
+                @include('partials.yer-alani', ['on' => 'from_', 'il' => '', 'seviye' => 1, 'baslik' => 'Nereden (il)', 'sinif' => ''])
+                @include('partials.yer-alani', ['on' => 'to_', 'il' => '', 'seviye' => 1, 'baslik' => 'Nereye (il)', 'sinif' => ''])
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="admin-form-group">

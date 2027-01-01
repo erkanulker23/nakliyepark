@@ -15,8 +15,8 @@ class ToolController extends Controller
     {
         $volumeRooms = config('volume_calculator.rooms');
         $volumeVehicles = config('volume_calculator.vehicles');
-        $metaTitle = Setting::get('tool_volume_meta_title') ?: 'Hacim Hesaplama - NakliyePark';
-        $metaDescription = Setting::get('tool_volume_meta_description') ?: 'Odaya göre eşya seçerek taşınacak hacmi hesaplayın. Nakliye ihalesi için toplam m³ ve araç ihtiyacını görün.';
+        $metaTitle = Setting::get('tool_volume_meta_title') ?: 'Ev Eşyası Hacim Hesaplama (m³) - NakliyePark';
+        $metaDescription = Setting::get('tool_volume_meta_description') ?: 'Odalardaki eşyaları seçin, toplam kaç metreküp ettiğini ve hangi nakliye aracının gerektiğini görün. Ücretsiz ev eşyası hacim hesaplama aracı.';
         $toolContent = Setting::get('tool_volume_content', '');
         $embedUrl = url(route('tools.volume.embed'));
 
@@ -33,8 +33,8 @@ class ToolController extends Controller
 
     public function distance()
     {
-        $metaTitle = Setting::get('tool_distance_meta_title') ?: 'Mesafe Hesaplama - NakliyePark';
-        $metaDescription = Setting::get('tool_distance_meta_description') ?: 'İl, ilçe ve isteğe bağlı mahalle seçerek nakliye karayolu mesafesini hesaplayın. Aynı il içinde ilçeler arası mesafe de hesaplanır.';
+        $metaTitle = Setting::get('tool_distance_meta_title') ?: 'İller Arası Mesafe Hesaplama (km) - NakliyePark';
+        $metaDescription = Setting::get('tool_distance_meta_description') ?: 'İl, ilçe ve mahalle seçin, iki adres arasındaki karayolu mesafesini ve yaklaşık yol süresini görün. Nakliye fiyatı için kilometre hesaplama.';
         $toolContent = Setting::get('tool_distance_content', '');
         $embedUrl = url(route('tools.distance.embed'));
 
@@ -63,8 +63,8 @@ class ToolController extends Controller
 
     public function checklist()
     {
-        $metaTitle = Setting::get('tool_checklist_meta_title') ?: 'Taşınma Kontrol Listesi - NakliyePark';
-        $metaDescription = Setting::get('tool_checklist_meta_description') ?: 'Taşınma öncesi yapılacaklar listesi. Adres değişikliği, abonelik iptali ve daha fazlası.';
+        $metaTitle = Setting::get('tool_checklist_meta_title') ?: 'Taşınma Kontrol Listesi: Taşınmadan Önce Yapılacaklar';
+        $metaDescription = Setting::get('tool_checklist_meta_description') ?: 'Taşınmadan önce yapılacaklar tek listede: koli, abonelik iptali, adres değişikliği, asansör izni. Bitirdiğinizi işaretleyin, liste telefonunuzda kalsın.';
         $toolContent = Setting::get('tool_checklist_content', '');
         $items = [
             '1 ay önce' => [
@@ -95,8 +95,8 @@ class ToolController extends Controller
 
     public function priceEstimator()
     {
-        $metaTitle = Setting::get('tool_price_estimator_meta_title') ?: 'Tahmini Fiyat Hesaplama - NakliyePark';
-        $metaDescription = Setting::get('tool_price_estimator_meta_description') ?: 'Km, eşya durumu ve kat bilgisine göre nakliye tahmini fiyatı hesaplayın. İhaleye benzer tüm bilgileri girin, anlık tahmin alın.';
+        $metaTitle = Setting::get('tool_price_estimator_meta_title') ?: 'Evden Eve Nakliyat Fiyatı Hesaplama - NakliyePark';
+        $metaDescription = Setting::get('tool_price_estimator_meta_description') ?: 'Oda sayısı, mesafe ve kat bilgisini girin, evden eve nakliyatın yaklaşık ne kadar tutacağını hemen görün. Sonra gerçek fiyat için firmalardan teklif alın.';
         $toolContent = Setting::get('tool_price_estimator_content', '');
         $config = config('price_estimator');
         $embedUrl = url(route('tools.price-estimator.embed'));
@@ -115,8 +115,8 @@ class ToolController extends Controller
 
     public function movingCalendar()
     {
-        $metaTitle = Setting::get('tool_moving_calendar_meta_title') ?: 'Taşınma Takvimi - NakliyePark';
-        $metaDescription = Setting::get('tool_moving_calendar_meta_description') ?: 'Taşınma tarihinize göre planlayıcı. Hangi işlemler ne zaman yapılmalı?';
+        $metaTitle = Setting::get('tool_moving_calendar_meta_title') ?: 'Taşınma Takvimi: Hangi İş Ne Zaman Yapılır? - NakliyePark';
+        $metaDescription = Setting::get('tool_moving_calendar_meta_description') ?: 'Taşınma tarihinizi girin, firma bulma, koli yapma, abonelik ve adres işlerini hangi gün yapmanız gerektiğini gün gün görün.';
         $toolContent = Setting::get('tool_moving_calendar_content', '');
         $phases = [
             '4 hafta önce' => [
@@ -174,8 +174,8 @@ class ToolController extends Controller
      */
     public function companyLookup(Request $request)
     {
-        $metaTitle = Setting::get('tool_company_lookup_meta_title') ?: 'Firma Sorgula - NakliyePark';
-        $metaDescription = Setting::get('tool_company_lookup_meta_description') ?: 'Nakliye firmasının cep, telefon veya e-posta adresine göre firma sayfasını bulun.';
+        $metaTitle = Setting::get('tool_company_lookup_meta_title') ?: 'Nakliye Firması Sorgulama: Firma Onaylı mı? - NakliyePark';
+        $metaDescription = Setting::get('tool_company_lookup_meta_description') ?: 'Sizi arayan nakliye firması gerçek mi? Telefon numarasını veya e-postasını yazın, NakliyePark tarafından onaylı olup olmadığını hemen görün.';
         $toolContent = Setting::get('tool_company_lookup_content', '');
         $companies = collect();
         $searchQuery = $request->input('phone') ?: $request->input('q');

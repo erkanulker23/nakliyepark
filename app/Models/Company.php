@@ -263,6 +263,21 @@ class Company extends Model
         return null;
     }
 
+    /** Firmanın tasarımını belirleyen paket düzeyi. Bilinmeyen paket en alt düzey sayılır. */
+    public function paketDuzeyi(): ?string
+    {
+        if (! $this->hasPackage()) {
+            return null;
+        }
+
+        return in_array($this->package, ['kurumsal', 'profesyonel'], true) ? $this->package : 'baslangic';
+    }
+
+    public function paketAdi(): string
+    {
+        return (string) ($this->getPackageConfig()['name'] ?? 'Paketli');
+    }
+
     /** Paket sıralama ağırlığı: kurumsal > profesyonel > baslangic > yok */
     public static function packageOrderWeight(?string $package): int
     {

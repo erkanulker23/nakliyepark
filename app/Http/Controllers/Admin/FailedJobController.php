@@ -19,13 +19,16 @@ class FailedJobController extends Controller
 
     public function retry(int $id)
     {
-        Artisan::call('queue:retry', ['id' => $id]);
+        // Kuyruk, kaydı sıra numarasıyla değil uuid ile bulur
+        $uuid = DB::table('failed_jobs')->where('id', $id)->value('uuid');
+        abort_unless($uuid, 404);
+        Artisan::call('queue:retry', ['id' => [$uuid]]);
         return back()->with('success', 'İş kuyruğa tekrar alındı.');
     }
 
     public function retryAll()
     {
-        Artisan::call('queue:retry', ['id' => 'all']);
+        Artisan::call('queue:retry', ['id' => ['all']]);
         return back()->with('success', 'Tüm başarısız işler kuyruğa alındı.');
     }
 

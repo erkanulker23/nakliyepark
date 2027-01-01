@@ -17,6 +17,7 @@
         html.app-dark .app-shell .app-main { background: #0f172a; }
     </style>
     <script>(function(){if(localStorage.getItem('app-dark')==='1')document.documentElement.classList.add('app-dark','dark');})();</script>
+    @include('layouts.partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>

@@ -61,11 +61,14 @@ class CompanyController extends Controller
             $query->latest();
         }
 
-        $companies = $query->paginate(15)->withQueryString();
+        $companies = $query->withCount(['teklifler as is_sayisi' => fn ($q) => $q->where('status', 'accepted')])
+            ->withSum(['teklifler as kazanc' => fn ($q) => $q->where('status', 'accepted')], 'amount')
+            ->paginate(20)->withQueryString();
+        $komisyon = (float) \App\Models\Setting::get('commission_rate', 10);
         $filters = $request->only(['q', 'approved', 'blocked', 'package', 'sort', 'dir']);
         $paketler = config('nakliyepark.nakliyeci_paketler', []);
 
-        return view('admin.companies.index', compact('companies', 'filters', 'paketler'));
+        return view('admin.companies.index', compact('companies', 'filters', 'paketler', 'komisyon'));
     }
 
     public function edit(Company $company)
@@ -104,7 +107,13 @@ class CompanyController extends Controller
             'yandex_reviews_url' => 'nullable|string|max:500',
             'yandex_rating' => 'nullable|numeric|min:0|max:5',
             'yandex_review_count' => 'nullable|integer|min:0',
+            'sync_login_email' => 'nullable|boolean',
         ]);
+        // Giriş e-postası yalnızca yönetici açıkça isterse değişir; başka üyede kullanılıyorsa reddedilir
+        $girisEpostasi = $request->boolean('sync_login_email') ? trim((string) $request->input('email', '')) : '';
+        if ($girisEpostasi !== '' && \App\Models\User::where('email', $girisEpostasi)->where('id', '!=', $company->user_id)->exists()) {
+            return back()->withInput()->withErrors(['email' => 'Bu e-posta başka bir üyenin giriş e-postası. Farklı bir adres yazın.']);
+        }
         $data = $request->only([
             'name', 'tax_number', 'tax_office', 'address', 'city', 'district',
             'phone', 'phone_2', 'whatsapp', 'email', 'description', 'package',
@@ -114,43 +123,23 @@ class CompanyController extends Controller
         ]);
         $data['services'] = $request->input('services', []);
         // Manuel giriş yapıldığında Google'dan alındı işaretini kaldır
-        if ($request->has('google_rating') || $request->has('google_review_count')) {
+        if ((float) $request->input('google_rating') !== (float) $company->google_rating || (int) $request->input('google_review_count') !== (int) $company->google_review_count) {
             $data['google_reviews_fetched_at'] = null;
         }
         $wasApproved = $company->approved_at !== null;
         $company->load('user');
         $company->update($data);
 
-        // Firma e-postası ve giriş (User) e-postasını senkronize et; panel e-posta doğrulama sayfasına düşmesin.
-        if ($company->user) {
-            $newEmail = trim((string) $request->input('email', ''));
-            $user = $company->user;
-            if ($newEmail !== '' && $user->email !== $newEmail) {
-                $user->update([
-                    'email' => $newEmail,
-                    'email_verified_at' => $user->email_verified_at ?? now(),
-                ]);
-                Log::channel('admin_actions')->info('Admin synced company email to user', [
-                    'admin_id' => auth()->id(),
-                    'company_id' => $company->id,
-                    'user_id' => $user->id,
-                    'new_email' => $newEmail,
-                ]);
-            } elseif ($newEmail !== '' && ! $user->email_verified_at) {
-                // E-posta zaten aynı ama kullanıcı hâlâ doğrulanmamış (örn. admin mail değiştirdikten sonra link eski mailde kaldı)
-                $user->update(['email_verified_at' => now()]);
-                Log::channel('admin_actions')->info('Admin marked user email as verified', [
-                    'admin_id' => auth()->id(),
-                    'company_id' => $company->id,
-                    'user_id' => $user->id,
-                ]);
-            }
+        if ($girisEpostasi !== '' && $company->user && $company->user->email !== $girisEpostasi) {
+            $company->user->update(['email' => $girisEpostasi, 'email_verified_at' => $company->user->email_verified_at ?? now()]);
+            Log::channel('admin_actions')->info('Admin changed mover login email', ['admin_id' => auth()->id(), 'company_id' => $company->id, 'user_id' => $company->user_id]);
         }
 
         // Firma onayı: checkbox işaretliyse onayla; işaretsiz gönderimde approved_at'e dokunma (yanlışlıkla onayı kaldırmayı önlemek için). Onay kaldırmak için "Reddet" butonu kullanılır.
         if ($request->filled('approved')) {
-            $company->update(['approved_at' => now()]);
-
+            if (! $wasApproved) {
+                $company->update(['approved_at' => now()]);
+            }
             if (!$wasApproved && $company->user) {
                 SafeNotificationService::sendToUser(
                     $company->user,
@@ -162,9 +151,9 @@ class CompanyController extends Controller
 
         // Doğrulama rozetleri: formdaki checkbox'lara göre ayrı ayrı güncellenir (admin gerçekten doğruladığı bilgileri işaretler)
         $company->update([
-            'email_verified_at' => $request->boolean('email_verified') ? now() : null,
-            'phone_verified_at' => $request->boolean('phone_verified') ? now() : null,
-            'official_company_verified_at' => $request->boolean('official_company_verified') ? now() : null,
+            'email_verified_at' => $request->boolean('email_verified') ? ($company->email_verified_at ?? now()) : null,
+            'phone_verified_at' => $request->boolean('phone_verified') ? ($company->phone_verified_at ?? now()) : null,
+            'official_company_verified_at' => $request->boolean('official_company_verified') ? ($company->official_company_verified_at ?? now()) : null,
         ]);
 
         // Nakliyeciye giriş bilgileri e-postası: şifre oluşturma linki ile (nakliyeci linke tıklayıp kendi şifresini belirler)
@@ -244,13 +233,8 @@ class CompanyController extends Controller
         $this->authorize('update', $company);
         $wasApproved = $company->approved_at !== null;
         $company->load('user');
-        $now = now();
-        $company->update([
-            'approved_at' => $now,
-            'email_verified_at' => $now,
-            'phone_verified_at' => $now,
-            'official_company_verified_at' => $now,
-        ]);
+        // Doğrulama rozetleri burada verilmez: ziyaretçiye "telefon doğrulandı" yazması için yönetici ayrıca işaretler
+        $company->update(['approved_at' => $company->approved_at ?? now()]);
         Log::channel('admin_actions')->info('Admin company approved', [
             'admin_id' => auth()->id(),
             'company_id' => $company->id,
@@ -343,22 +327,23 @@ class CompanyController extends Controller
                 ->with('info', 'Bekleyen değişiklik bulunamadı. Zaten onaylanmış olabilir; sayfayı yeniledik.');
         }
         $pending = $company->pending_changes;
+        $eskiAd = $company->name;
         $data = [
-            'name' => $pending['name'] ?? $company->name,
-            'tax_number' => $pending['tax_number'] ?? $company->tax_number,
-            'tax_office' => $pending['tax_office'] ?? $company->tax_office,
-            'address' => $pending['address'] ?? $company->address,
-            'city' => $pending['city'] ?? $company->city,
-            'district' => $pending['district'] ?? $company->district,
-            'phone' => $pending['phone'] ?? $company->phone,
-            'phone_2' => $pending['phone_2'] ?? $company->phone_2,
-            'whatsapp' => $pending['whatsapp'] ?? $company->whatsapp,
-            'email' => $pending['email'] ?? $company->email,
-            'description' => $pending['description'] ?? $company->description,
-            'services' => $pending['services'] ?? $company->services ?? [],
-            'seo_meta_title' => $pending['seo_meta_title'] ?? $company->seo_meta_title,
-            'seo_meta_description' => $pending['seo_meta_description'] ?? $company->seo_meta_description,
-            'seo_meta_keywords' => $pending['seo_meta_keywords'] ?? $company->seo_meta_keywords,
+            'name' => array_key_exists('name', $pending) ? $pending['name'] : $company->name,
+            'tax_number' => array_key_exists('tax_number', $pending) ? $pending['tax_number'] : $company->tax_number,
+            'tax_office' => array_key_exists('tax_office', $pending) ? $pending['tax_office'] : $company->tax_office,
+            'address' => array_key_exists('address', $pending) ? $pending['address'] : $company->address,
+            'city' => array_key_exists('city', $pending) ? $pending['city'] : $company->city,
+            'district' => array_key_exists('district', $pending) ? $pending['district'] : $company->district,
+            'phone' => array_key_exists('phone', $pending) ? $pending['phone'] : $company->phone,
+            'phone_2' => array_key_exists('phone_2', $pending) ? $pending['phone_2'] : $company->phone_2,
+            'whatsapp' => array_key_exists('whatsapp', $pending) ? $pending['whatsapp'] : $company->whatsapp,
+            'email' => array_key_exists('email', $pending) ? $pending['email'] : $company->email,
+            'description' => array_key_exists('description', $pending) ? $pending['description'] : $company->description,
+            'services' => array_key_exists('services', $pending) ? $pending['services'] : $company->services,
+            'seo_meta_title' => array_key_exists('seo_meta_title', $pending) ? $pending['seo_meta_title'] : $company->seo_meta_title,
+            'seo_meta_description' => array_key_exists('seo_meta_description', $pending) ? $pending['seo_meta_description'] : $company->seo_meta_description,
+            'seo_meta_keywords' => array_key_exists('seo_meta_keywords', $pending) ? $pending['seo_meta_keywords'] : $company->seo_meta_keywords,
         ];
         if (! empty($pending['remove_logo'])) {
             if ($company->logo) {
@@ -380,7 +365,7 @@ class CompanyController extends Controller
             $data['logo_approved_at'] = now();
         }
         $company->update($data);
-        if (isset($pending['name'])) {
+        if (isset($pending['name']) && $pending['name'] !== $eskiAd) {
             $company->slug = $company->generateSlug();
             $company->saveQuietly();
         }
@@ -431,7 +416,7 @@ class CompanyController extends Controller
         ]);
         if (is_array($pending)) {
             unset($pending['logo'], $pending['remove_logo']);
-            $company->update(['pending_changes' => empty($pending) ? null : $pending, 'pending_changes_at' => null]);
+            $company->update(['pending_changes' => empty($pending) ? null : $pending, 'pending_changes_at' => empty($pending) ? null : $company->pending_changes_at]);
         }
         if ($oldPath && Storage::disk('public')->exists($oldPath)) {
             Storage::disk('public')->delete($oldPath);
@@ -453,7 +438,7 @@ class CompanyController extends Controller
         $company->update(['logo' => null, 'logo_approved_at' => null]);
         if (is_array($pending)) {
             unset($pending['logo'], $pending['remove_logo']);
-            $company->update(['pending_changes' => empty($pending) ? null : $pending, 'pending_changes_at' => null]);
+            $company->update(['pending_changes' => empty($pending) ? null : $pending, 'pending_changes_at' => empty($pending) ? null : $company->pending_changes_at]);
         }
         if ($oldPath && Storage::disk('public')->exists($oldPath)) {
             Storage::disk('public')->delete($oldPath);

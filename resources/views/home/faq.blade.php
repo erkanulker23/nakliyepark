@@ -1,23 +1,28 @@
-@if($faqsHomeMusteri->isNotEmpty() || $faqsHomeNakliyeci->isNotEmpty())
-<section class="bg-kraft-50 dark:bg-zinc-900/60">
-    <div class="np-wide np-section grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] gap-10 lg:gap-20">
-        <div class="lg:sticky lg:top-28 self-start">
-            <h2 class="np-h1">Aklınıza takılanlar</h2>
-            @include('partials.art', ['name' => 'faq', 'class' => 'w-24 mt-8 hidden lg:block'])
-            <div class="mt-8"><a href="{{ route('faq.index') }}" class="btn-secondary min-h-[48px]">Tüm sorular</a></div>
+@php $gruplar = array_filter(['musteri' => ['Taşınıyorum', $faqsHomeMusteri], 'nakliyeci' => ['Nakliyeciyim', $faqsHomeNakliyeci]], fn ($g) => $g[1]->isNotEmpty()); @endphp
+@if($gruplar)
+<section class="bg-kraft-50 dark:bg-zinc-900/60" aria-labelledby="ana-sss">
+    <div class="np-wide np-section np-sss">
+        <div class="np-sss__sol">
+            <h2 id="ana-sss" class="text-[2.5rem] sm:text-[3.25rem] font-semibold tracking-[-0.035em] leading-[1.05]">Aklınıza takılanlar</h2>
+            <p class="mt-4 text-lg text-emerald-100 max-w-sm">Sorunuz burada yoksa yazın, size dönelim.</p>
+            <div class="mt-8 grid gap-3">
+                @if($contact_whatsapp ?? null)<a class="np-sss__yol" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/^(?:00)?(?:90)?0?/', '90', preg_replace('/\D/', '', $contact_whatsapp)) }}">@include('partials.art', ['name' => 'whatsapp-logo', 'class' => 'w-8'])<span>WhatsApp'tan yazın</span></a>@endif
+                @if($contact_phone ?? null)<a class="np-sss__yol" href="tel:{{ preg_replace('/[^0-9+]/', '', $contact_phone) }}">@include('partials.art', ['name' => 'phone', 'class' => 'w-8'])<span>{{ $contact_phone }}</span></a>@endif
+                <a class="np-sss__yol" href="{{ route('contact.index') }}">@include('partials.art', ['name' => 'envelope-simple', 'class' => 'w-8'])<span>Mesaj gönderin</span></a>
+            </div>
+            @include('partials.art', ['name' => 'faq', 'class' => 'np-sss__art'])
         </div>
-        <div class="space-y-12">
-            @foreach(['Taşınanlar için' => $faqsHomeMusteri, 'Nakliyeciler için' => $faqsHomeNakliyeci] as $grup => $faqs)
-                @if($faqs->isNotEmpty())
-                    <div>
-                        <h3 class="mb-3 text-zinc-600 dark:text-zinc-400">{{ $grup }}</h3>
-                        <div class="np-rows [&>*]:!border-kraft-200 !border-kraft-200 dark:[&>*]:!border-zinc-800 dark:!border-zinc-800">
-                            @foreach($faqs as $faq)
-                                <details class="np-faq"><summary class="text-lg">{{ $faq->question }}</summary><div class="pb-6 pr-8 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">{!! nl2br(e($faq->answer)) !!}</div></details>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                @if(count($gruplar) > 1)<div class="np-seg w-full sm:w-96" role="group" aria-label="Kimin için">@foreach($gruplar as $k => [$ad])<label><input type="radio" name="ana-sss" value="{{ $k }}" @checked($loop->first)><span>{{ $ad }}</span></label>@endforeach</div>@endif
+                <a href="{{ route('faq.index') }}" class="np-link">Tüm sorular</a>
+            </div>
+            @foreach($gruplar as $k => [$ad, $faqs])
+                <div class="np-sss__liste" data-grup="{{ $k }}">
+                    @foreach($faqs as $faq)
+                        <details class="np-faq np-soru" name="ana-{{ $k }}" @if($loop->first) open @endif><summary>{{ $faq->question }}</summary><div class="np-soru__cevap">{!! nl2br(e($faq->answer)) !!}</div></details>
+                    @endforeach
+                </div>
             @endforeach
         </div>
     </div>

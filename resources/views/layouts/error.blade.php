@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0b719e">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Hata') - NakliyePark</title>
+    @include('layouts.partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>
     (function(){var s=localStorage.getItem('site-theme');if(s==='dark')document.documentElement.classList.add('dark');else if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.remove('dark');})();

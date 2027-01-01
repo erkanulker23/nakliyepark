@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'KVKK Aydınlatma Metni - NakliyePark')
-@section('meta_description', 'NakliyePark kişisel verilerin işlenmesine ilişkin aydınlatma metni.')
+@section('meta_description', 'NakliyePark kişisel verilerin işlenmesine ilişkin aydınlatma metni: hangi bilgileri, neden ve ne kadar süre sakladığımız, haklarınız.')
 
 @section('content')
 <div class="page-container py-8 sm:py-12 max-w-3xl mx-auto">

@@ -145,11 +145,7 @@
                         @foreach($ihale->teklifler as $teklif)
                             @php $canSeeAmount = $teklif->canShowAmountTo(auth()->user(), $ihale); $canEdit = $teklif->canRequestUpdateBy(auth()->user()); @endphp
                             <li class="py-5 flex flex-wrap sm:flex-nowrap items-center gap-4">
-                                @if($teklif->company->logo && $teklif->company->logo_approved_at)
-                                    <img src="{{ asset('storage/'.$teklif->company->logo) }}" alt="" width="56" height="56" class="w-14 h-14 rounded-2xl object-contain bg-white border border-zinc-200 p-1 shrink-0">
-                                @else
-                                    <span class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-semibold shrink-0" aria-hidden="true">{{ mb_strtoupper(mb_substr($teklif->company->name, 0, 1)) }}</span>
-                                @endif
+                                @include('firmalar.partials.logo', ['firma' => $teklif->company, 'boy' => 'w-14 h-14 text-xl'])
                                 <div class="min-w-0 flex-1">
                                     @if($show_firmalar_page ?? true)<a href="{{ route('firmalar.show', $teklif->company) }}" class="block text-lg font-semibold tracking-tight hover:underline underline-offset-4 truncate">{{ $teklif->company->name }}</a>@else<span class="block text-lg font-semibold tracking-tight truncate">{{ $teklif->company->name }}</span>@endif
                                     <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ $teklif->created_at->locale('tr')->translatedFormat('j F, H:i') }}{{ $teklif->hasPendingUpdate() ? ', güncelleme onay bekliyor' : '' }}</span>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $company->seo_meta_title ?: ($company->name . ' - Nakliye Firması'))
+@section('title', $company->seo_meta_title ?: ($company->name . ($company->city ? ' - ' . $company->city . ' Evden Eve Nakliyat' : ' - Nakliye Firması') . ' | NakliyePark'))
 @section('meta_description', $company->seo_meta_description ?: ($company->name . ' - ' . ($company->city ? $company->city . ' ' : '') . 'nakliye firması. Hizmetler, iletişim ve değerlendirmeler. NakliyePark üzerinden teklif alın.'))
 @section('canonical_url', route('firmalar.show', $company))
 @section('og_image', ($company->logo && $company->logo_approved_at) ? asset('storage/'.$company->logo) : '')
@@ -24,15 +24,16 @@
 @php
     $localBusiness = [
         '@context' => 'https://schema.org',
-        '@type' => 'LocalBusiness',
+        '@type' => 'MovingCompany',
         'name' => $company->name,
         'url' => route('firmalar.show', $company),
         'description' => strip_tags(Str::limit($company->seo_meta_description ?: $company->description, 300)),
         'image' => ($company->logo && $company->logo_approved_at) ? asset('storage/'.$company->logo) : null,
         'address' => [
             '@type' => 'PostalAddress',
-            'addressLocality' => $company->city,
-            'addressRegion' => $company->district,
+            'addressCountry' => 'TR',
+            'addressRegion' => $company->city,
+            'addressLocality' => $company->district ?: $company->city,
             'streetAddress' => $company->address,
         ],
         'telephone' => $company->phone ? \App\Models\Company::formatPhoneForDisplay($company->phone) : null,
@@ -42,21 +43,30 @@
     if (!$company->phone) unset($localBusiness['telephone']);
     if (!$company->email) unset($localBusiness['email']);
     if (!$localBusiness['image']) unset($localBusiness['image']);
-    if ($company->google_reviews_fetched_at && $company->google_rating && $company->google_review_count) {
-        $localBusiness['aggregateRating'] = [
-            '@type' => 'AggregateRating',
-            'ratingValue' => (float) $company->google_rating,
-            'reviewCount' => (int) $company->google_review_count,
-            'bestRating' => 5,
-        ];
+    // Yalnızca bu sayfada görünen, NakliyePark üzerinden yazılmış yorumlar; dış puanları işaretlemek Google kurallarına aykırı
+    if ($reviewCount > 0) {
+        $localBusiness['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $reviewAvg, 'reviewCount' => $reviewCount, 'bestRating' => 5, 'worstRating' => 1];
+        $localBusiness['review'] = $company->reviews->sortByDesc('created_at')->filter(fn ($r) => $r->comment)->take(5)->map(fn ($r) => [
+            '@type' => 'Review',
+            'author' => ['@type' => 'Person', 'name' => Str::before((string) ($r->user->name ?? ''), ' ') ?: 'Müşteri'],
+            'datePublished' => $r->created_at->toDateString(),
+            'reviewBody' => $r->comment,
+            'reviewRating' => ['@type' => 'Rating', 'ratingValue' => (int) $r->rating, 'bestRating' => 5],
+        ])->values()->all();
     }
+    if (isset($localBusiness['address'])) {
+        $localBusiness['address'] = array_filter($localBusiness['address']);
+    }
+    $localBusiness = array_filter($localBusiness);
 @endphp
 <script type="application/ld+json">{!! json_encode($localBusiness, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 
 @section('content')
 @php
-    $gold = $company->hasPackage();
+    $duzey = $company->paketDuzeyi();
+    $gold = in_array($duzey, ['kurumsal', 'profesyonel'], true); // Koyu zeminli iletişim kartı
+    $kutu = ['kurumsal' => 'np-gold is-static', 'profesyonel' => 'np-gold np-gold--pro is-static', 'baslangic' => 'np-co__card np-co__card--bas'][$duzey] ?? 'np-co__card';
     $hizmetler = collect($company->services ?? [])->map(fn ($k) => \App\Models\Company::serviceLabels()[$k] ?? null)->filter()->values();
     $hizmetIkon = ['Evden eve nakliyat' => 'home', 'Şehirlerarası nakliyat' => 'truck', 'Ofis taşımacılığı' => 'office', 'Eşya depolama' => 'storage', 'Uluslararası nakliyat' => 'globe'];
     $gorseller = $company->approvedVehicleImages ?? collect();
@@ -85,14 +95,14 @@
     ]);
     $bolumler = array_filter(['hakkinda' => 'Hakkında', 'galeri' => $gorseller->isNotEmpty() ? 'Fotoğraflar' : null, 'yorumlar' => 'Yorumlar', 'belgeler' => 'Belgeler', 'konum' => $haritaVar || $company->google_maps_url ? 'Konum' : null]);
 @endphp
-<div class="np-co {{ $gold ? 'is-gold' : '' }}">
+<div class="np-co {{ $duzey ? 'is-'.$duzey : '' }}">
     <section class="np-co__hero">
         <div class="np-wide pt-6 pb-28 sm:pb-32 relative">
             <a href="{{ route('firmalar.index') }}" class="inline-flex items-center min-h-[44px] text-emerald-200 hover:text-white hover:underline underline-offset-4">Nakliye firmaları</a>
             <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-9 lg:max-w-[62%]">
-                <div class="np-co__logo np-rise">@include('firmalar.partials.logo', ['firma' => $company, 'boy' => 'w-32 h-32 sm:w-40 sm:h-40 text-6xl', 'renk' => $gold ? 'np-goldfill' : 'bg-emerald-600 text-white'])</div>
+                <div class="np-co__logo np-rise">@include('firmalar.partials.logo', ['firma' => $company, 'boy' => 'w-32 h-32 sm:w-40 sm:h-40 text-6xl', 'renk' => $duzey ? 'np-dolgu--'.$duzey : 'bg-emerald-600 text-white'])</div>
                 <div class="min-w-0">
-                    @if($gold)<div class="mb-4 np-rise">@include('firmalar.partials.gold-seal')</div>@endif
+                    @if($duzey)<div class="mb-4 np-rise">@include('firmalar.partials.gold-seal', ['firma' => $company])</div>@endif
                     <h1 class="np-display !text-[2.5rem] sm:!text-[3.5rem] xl:!text-[4.25rem] np-rise" style="--n:1">{{ $company->name }}</h1>
                     <p class="mt-3 text-lg text-emerald-100 np-rise" style="--n:2">{{ $yer ?: 'Türkiye geneli' }}, {{ $company->approved_at->locale('tr')->translatedFormat('F Y') }} tarihinden beri onaylı</p>
                     @if($reviewCount > 0)
@@ -107,7 +117,7 @@
 
     <div class="np-wide relative -mt-16 pb-24 grid lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_27rem] gap-8 xl:gap-14 items-start">
         <aside class="lg:order-2 lg:sticky lg:top-24 space-y-5" id="iletisim">
-            <div class="{{ $gold ? 'np-gold is-static' : 'np-co__card' }}">
+            <div class="{{ $kutu }}">
                 <div class="{{ $gold ? 'np-gold__in' : 'p-6 sm:p-8' }}">
                     <h2 class="text-[1.75rem] font-semibold tracking-[-0.03em] leading-tight">Bu firmadan fiyat alın</h2>
                     <p class="mt-2 {{ $gold ? 'text-emerald-100' : 'text-zinc-600 dark:text-zinc-400' }}">Taşınmanızı anlatın, teklifini buradan göndersin. Ücretsiz.</p>

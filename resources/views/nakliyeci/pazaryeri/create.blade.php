@@ -46,11 +46,7 @@
                     @error('year')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
                 </div>
             </div>
-            <div class="admin-form-group">
-                <label class="admin-label">Şehir</label>
-                <input type="text" name="city" value="{{ old('city') }}" class="admin-input" placeholder="Örn: İstanbul">
-                @error('city')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
-            </div>
+            @include('partials.yer-alani', ['il' => '', 'seviye' => 1, 'zorunlu' => false, 'baslik' => 'Şehir', 'sinif' => ''])
             <div class="admin-form-group">
                 <label class="admin-label">Açıklama</label>
                 <textarea name="description" class="admin-input" rows="4" placeholder="Aracın durumu, özellikleri, iletişim notları...">{{ old('description') }}</textarea>

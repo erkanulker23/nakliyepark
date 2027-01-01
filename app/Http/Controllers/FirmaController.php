@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Services\TurkiyeKonum;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 
 class FirmaController extends Controller
@@ -12,7 +14,7 @@ class FirmaController extends Controller
         // Onaylı ve engelli olmayan tüm firmalar; paketli olanlar önce sıralanır
         $baseQuery = Company::whereNotNull('approved_at')->whereNull('blocked_at');
 
-        $query = (clone $baseQuery)->with('user')->withCount('reviews')->withAvg('reviews', 'rating');
+        $query = (clone $baseQuery)->with(['user', 'approvedVehicleImages'])->withCount('reviews')->withAvg('reviews', 'rating');
 
         if ($q = request('q')) {
             $q = trim($q);
@@ -33,11 +35,11 @@ class FirmaController extends Controller
             $query->whereJsonContains('services', $service);
         }
 
-        // Paketli firmalar hep üstte. Kendi içlerindeki sıra her gün değişir ama gün içinde sabittir;
+        // Üstte Kurumsal, sonra Profesyonel, sonra Başlangıç paketi. Kendi içlerindeki sıra her gün değişir ama gün içinde sabittir;
         // böylece sayfalar arasında aynı firma iki kez çıkmaz, hiçbiri de atlanmaz.
         $gun = now()->dayOfYear * 37 + 11;
         $firmalar = $query
-            ->orderByRaw("CASE WHEN package IS NOT NULL AND package != '' THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE package WHEN 'kurumsal' THEN 0 WHEN 'profesyonel' THEN 1 WHEN 'baslangic' THEN 2 ELSE CASE WHEN package IS NULL OR package = '' THEN 4 ELSE 3 END END")
             ->orderByRaw('(companies.id * ?) % 997', [$gun])
             ->orderBy('companies.id')
             ->paginate(12)
@@ -63,7 +65,7 @@ class FirmaController extends Controller
         $cookieName = 'np_fv_' . $company->id;
         if (! request()->cookie($cookieName)) {
             try {
-                $company->increment('view_count');
+                $company::withoutTimestamps(fn () => $company->increment('view_count'));
             } catch (\Throwable $e) {
                 // view_count kolonu eksikse veya DB hatası olursa sayfa yine açılsın
             }
@@ -80,64 +82,61 @@ class FirmaController extends Controller
         return view('firmalar.show', compact('company', 'reviewAvg', 'reviewCount', 'completedJobsCount', 'totalTeklifCount', 'acceptanceRate'));
     }
 
-    /** Haritadaki nakliyeciler: sadece map_visible=true; canlı konum 2 saatten eskiyse il merkezi kullanılır */
-    public function map()
+    /**
+     * Haritadaki nakliyeciler: adresi seçilen il/ilçede olan bütün onaylı firmalar.
+     * Canlı konum yalnızca firma açtıysa ve son 2 saat içindeyse kullanılır; öbür firmalar ilçe merkezinde gösterilir.
+     */
+    public function map(Request $request)
     {
-        $cityCoords = config('turkey_city_coordinates', []);
-        $baseQuery = Company::whereNotNull('approved_at')->whereNull('blocked_at')->where('map_visible', true);
+        $sade = [TurkiyeKonum::class, 'sade'];
+        $il = TurkiyeKonum::ilAdi($request->string('city')->toString());
+        $ilce = $il ? trim($request->string('district')->toString()) : '';
 
-        $cityFilter = request('city', '');
-        if ($cityFilter !== '') {
-            $baseQuery->where('city', 'like', '%' . $cityFilter . '%');
+        $hepsi = Company::whereNotNull('approved_at')->whereNull('blocked_at')
+            ->where(fn ($q) => $q->where(fn ($s) => $s->whereNotNull('city')->where('city', '!=', ''))->orWhere('map_visible', true))
+            ->withCount('reviews')->withAvg('reviews', 'rating')->orderBy('name')
+            ->get(['id', 'slug', 'name', 'logo', 'logo_approved_at', 'city', 'district', 'package', 'map_visible', 'live_latitude', 'live_longitude', 'live_location_updated_at']);
+
+        $firmalar = $il ? $hepsi->filter(fn ($c) => $sade($c->city) === $sade($il)) : $hepsi;
+        $ilceBos = false;
+        if ($ilce !== '') {
+            $ilcedekiler = $firmalar->filter(fn ($c) => $sade($c->district) === $sade($ilce));
+            $ilceBos = $ilcedekiler->isEmpty() && $firmalar->isNotEmpty(); // İlçede yoksa ildeki firmaları göster
+            $firmalar = $ilceBos ? $firmalar : $ilcedekiler;
         }
 
-        $all = $baseQuery->orderBy('name')
-            ->get(['id', 'slug', 'name', 'logo', 'logo_approved_at', 'city', 'district', 'live_latitude', 'live_longitude', 'live_location_updated_at']);
-
-        $twoHoursAgo = now()->subHours(2);
-        $withCoords = [];
-        foreach ($all as $c) {
-            $lat = null;
-            $lng = null;
-            $liveRecent = $c->live_location_updated_at && $c->live_location_updated_at >= $twoHoursAgo;
-            if ($liveRecent && $c->live_latitude !== null && $c->live_longitude !== null) {
-                $lat = (float) $c->live_latitude;
-                $lng = (float) $c->live_longitude;
-            } elseif (! empty(trim((string) $c->city))) {
-                $cityKey = trim($c->city);
-                if (isset($cityCoords[$cityKey])) {
-                    [$baseLat, $baseLng] = $cityCoords[$cityKey];
-                    $lat = $baseLat + (mt_rand(-200, 200) / 10000.0);
-                    $lng = $baseLng + (mt_rand(-200, 200) / 10000.0);
-                }
+        $sonSinir = now()->subHours(2);
+        $firmalar = $firmalar->map(function ($c) use ($sonSinir) {
+            $canli = $c->map_visible && $c->live_latitude !== null && $c->live_longitude !== null
+                && $c->live_location_updated_at && $c->live_location_updated_at >= $sonSinir;
+            $konum = $canli ? [(float) $c->live_latitude, (float) $c->live_longitude] : TurkiyeKonum::koordinat($c->city, $c->district);
+            if (! $konum) {
+                return null;
             }
-            if ($lat !== null && $lng !== null) {
-                $withCoords[] = (object) [
-                    'model' => $c,
-                    'lat' => $lat,
-                    'lng' => $lng,
-                ];
+            if (! $canli) {
+                // Aynı ilçedeki firmalar üst üste binmesin; yer her açılışta aynı kalır
+                $aci = deg2rad($c->id * 137.508);
+                $uzak = 0.006 + 0.0022 * ($c->id % 7);
+                $konum = [$konum[0] + $uzak * sin($aci), $konum[1] + $uzak * 1.3 * cos($aci)];
             }
-        }
+            $c->setAttribute('harita', ['lat' => round($konum[0], 5), 'lng' => round($konum[1], 5), 'canli' => $canli]);
 
-        $firmalar = collect($withCoords)->map(fn ($e) => $e->model)->values();
-        $cities = $all->pluck('city')->filter()->unique()->sort()->values();
-
-        $companiesJson = collect($withCoords)->map(fn ($e) => [
-            'id' => $e->model->id,
-            'name' => $e->model->name,
-            'city' => $e->model->city,
-            'district' => $e->model->district,
-            'lat' => $e->lat,
-            'lng' => $e->lng,
-            'url' => route('firmalar.show', $e->model),
-        ])->values();
+            return $c;
+        })->filter()->sortBy([fn ($a, $b) => Company::packageOrderWeight($b->package) <=> Company::packageOrderWeight($a->package), ['name', 'asc']])->values();
 
         return view('firmalar.map', [
             'firmalar' => $firmalar,
-            'cities' => $cities,
-            'companiesJson' => $companiesJson,
-            'filters' => ['city' => $cityFilter],
+            'il' => $il,
+            'ilce' => $ilce,
+            'ilceBos' => $ilceBos,
+            'ilSayilari' => $hepsi->map(fn ($c) => TurkiyeKonum::ilAdi($c->city))->filter()->countBy()->sortDesc()->take(10),
+            'noktalar' => $firmalar->map(fn ($c) => $c->harita + [
+                'name' => $c->name,
+                'yer' => implode(', ', array_filter([$c->district, $c->city])),
+                'duzey' => $c->paketDuzeyi(),
+                'url' => route('firmalar.show', $c),
+                'teklif' => route('ihale.create', ['for_company' => $c->id]),
+            ]),
         ]);
     }
 }

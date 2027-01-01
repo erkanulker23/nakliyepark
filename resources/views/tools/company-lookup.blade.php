@@ -31,12 +31,12 @@
             <div class="mt-8 grid gap-5" data-stagger>
                 @foreach($companies as $company)
                     @php $dogru = array_filter(['Telefonu doğrulandı' => $company->isPhoneVerified(), 'E-postası doğrulandı' => $company->isEmailVerified(), 'Resmi firma bilgisi doğrulandı' => $company->isOfficialCompanyVerified()]); @endphp
-                    <article class="rounded-[2rem] {{ $company->hasPackage() ? 'np-goldline' : 'border border-zinc-200 dark:border-zinc-800' }} bg-white dark:bg-zinc-900 p-6 sm:p-8 flex flex-wrap items-center gap-6">
-                        @include('firmalar.partials.logo', ['firma' => $company, 'boy' => 'w-24 h-24 text-4xl', 'renk' => $company->hasPackage() ? 'np-goldfill' : 'bg-emerald-600 text-white'])
+                    <article class="rounded-[2rem] {{ $company->hasPackage() ? 'np-hat np-hat--'.$company->paketDuzeyi() : 'border border-zinc-200 dark:border-zinc-800' }} bg-white dark:bg-zinc-900 p-6 sm:p-8 flex flex-wrap items-center gap-6">
+                        @include('firmalar.partials.logo', ['firma' => $company, 'boy' => 'w-24 h-24 text-4xl', 'renk' => $company->hasPackage() ? 'np-dolgu--'.$company->paketDuzeyi() : 'bg-emerald-600 text-white'])
                         <div class="flex-1 min-w-[15rem]">
                             <h3 class="text-2xl font-semibold tracking-[-0.025em]">{{ $company->name }}</h3>
                             <p class="text-zinc-600 dark:text-zinc-400">{{ implode(', ', array_filter([$company->city, $company->district])) ?: 'Türkiye geneli' }}, {{ $company->approved_at->locale('tr')->translatedFormat('F Y') }} tarihinde onaylandı</p>
-                            <p class="mt-3 flex flex-wrap gap-2">@if($company->hasPackage())@include('firmalar.partials.gold-seal')@endif @foreach($dogru as $ad => $x)<span class="np-chip text-sm">✓ {{ $ad }}</span>@endforeach</p>
+                            <p class="mt-3 flex flex-wrap gap-2">@if($company->hasPackage())@include('firmalar.partials.gold-seal', ['firma' => $company])@endif @foreach($dogru as $ad => $x)<span class="np-chip text-sm">✓ {{ $ad }}</span>@endforeach</p>
                         </div>
                         <a href="{{ route('firmalar.show', $company) }}" class="btn-primary min-h-[56px] px-7 text-base">Firma sayfasını aç</a>
                     </article>

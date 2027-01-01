@@ -40,7 +40,7 @@ class BlogController extends Controller
             abort(404);
         }
         $post = BlogPost::where('slug', $slug)->published()->with('category')->firstOrFail();
-        $post->increment('view_count');
+        $post::withoutTimestamps(fn () => $post->increment('view_count'));
         $otherPosts = BlogPost::published()
             ->where('id', '!=', $post->id)
             ->when($post->category_id, fn ($q) => $q->orderByRaw('category_id = ? DESC', [$post->category_id]))

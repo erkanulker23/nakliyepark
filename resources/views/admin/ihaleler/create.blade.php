@@ -46,45 +46,19 @@
                 </div>
             </div>
             <div class="border-t border-slate-200 pt-5 mt-6">
-                <h4 class="font-semibold text-slate-800 mb-3">Nereden</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="admin-form-group">
-                        <label class="admin-label">Şehir *</label>
-                        <input type="text" name="from_city" value="{{ old('from_city') }}" required class="admin-input">
-                    </div>
-                    <div class="admin-form-group">
-                        <label class="admin-label">Adres</label>
-                        <input type="text" name="from_address" value="{{ old('from_address') }}" class="admin-input">
-                    </div>
-                    <div class="admin-form-group">
-                        <label class="admin-label">İlçe</label>
-                        <input type="text" name="from_district" value="{{ old('from_district') }}" class="admin-input">
-                    </div>
-                    <div class="admin-form-group">
-                        <label class="admin-label">Mahalle</label>
-                        <input type="text" name="from_neighborhood" value="{{ old('from_neighborhood') }}" class="admin-input">
-                    </div>
+                <h4 class="font-semibold text-slate-800 dark:text-slate-200 mb-3">Nereden</h4>
+                @include('partials.yer-alani', ['on' => 'from_', 'il' => '', 'ilce' => '', 'mahalle' => ''])
+                <div class="admin-form-group mt-4">
+                    <label class="admin-label" for="from_address">Adres</label>
+                    <input type="text" name="from_address" id="from_address" value="{{ old('from_address') }}" class="admin-input">
                 </div>
             </div>
-            <div class="border-t border-slate-200 pt-5">
-                <h4 class="font-semibold text-slate-800 mb-3">Nereye</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="admin-form-group">
-                        <label class="admin-label">Şehir *</label>
-                        <input type="text" name="to_city" value="{{ old('to_city') }}" required class="admin-input">
-                    </div>
-                    <div class="admin-form-group">
-                        <label class="admin-label">Adres</label>
-                        <input type="text" name="to_address" value="{{ old('to_address') }}" class="admin-input">
-                    </div>
-                    <div class="admin-form-group">
-                        <label class="admin-label">İlçe</label>
-                        <input type="text" name="to_district" value="{{ old('to_district') }}" class="admin-input">
-                    </div>
-                    <div class="admin-form-group">
-                        <label class="admin-label">Mahalle</label>
-                        <input type="text" name="to_neighborhood" value="{{ old('to_neighborhood') }}" class="admin-input">
-                    </div>
+            <div class="border-t border-slate-200 dark:border-slate-600 pt-5">
+                <h4 class="font-semibold text-slate-800 dark:text-slate-200 mb-3">Nereye</h4>
+                @include('partials.yer-alani', ['on' => 'to_', 'il' => '', 'ilce' => '', 'mahalle' => ''])
+                <div class="admin-form-group mt-4">
+                    <label class="admin-label" for="to_address">Adres</label>
+                    <input type="text" name="to_address" id="to_address" value="{{ old('to_address') }}" class="admin-input">
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">

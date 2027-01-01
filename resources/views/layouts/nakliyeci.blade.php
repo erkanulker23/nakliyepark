@@ -11,6 +11,7 @@
     <meta http-equiv="Expires" content="0">
     <title>@yield('title', optional(auth()->user()->company)->name ?: 'Firma Paneli') - NakliyePark</title>
     <script>(function(){if(localStorage.getItem('app-dark')==='1')document.documentElement.classList.add('app-dark','dark');})();</script>
+    @include('layouts.partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>

@@ -192,7 +192,6 @@
                         <select id="company_province_id" class="admin-input">
                             <option value="">İl seçin</option>
                         </select>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Türkiye il listesi API'den yüklenir.</p>
                     </div>
                     <div class="admin-form-group">
                         <label class="admin-label">İlçe</label>
@@ -229,6 +228,7 @@
                     <div class="admin-form-group">
                         <label class="admin-label">E-posta</label>
                         <input type="email" name="email" value="{{ old('email', $company->email) }}" class="admin-input">
+                        <label class="mt-2 flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400"><input type="checkbox" name="sync_login_email" value="1" class="mt-0.5" @checked(old('sync_login_email'))><span>Firmanın giriş e-postası da bu olsun. Şu an: {{ $company->user?->email ?? 'hesap yok' }}</span></label>
                         @error('email')<p class="mt-1 text-sm text-red-500">{{ $message }}</p>@enderror
                     </div>
                 </div>

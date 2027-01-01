@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'İletişim - NakliyePark')
-@section('meta_description', 'NakliyePark ile iletişime geçin. Sorularınız ve talepleriniz için bize ulaşın.')
+@section('meta_description', 'NakliyePark telefon, WhatsApp ve e-posta bilgileri. İhale, firma üyeliği veya reklam için bize yazın, size dönelim.')
 
 @section('content')
 @php

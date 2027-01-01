@@ -1,0 +1,1 @@
+<aside class="np-ara">@include('partials.art', ['name' => 'price', 'class' => 'np-plate w-16'])<p><b>Sizin taşınmanız ne kadar tutar?</b><span>Nereden nereye ve kaç oda olduğunu seçin, yaklaşık fiyatı görün.</span></p><a href="{{ route('tools.price-estimator') }}">Fiyatı hesapla</a></aside>
